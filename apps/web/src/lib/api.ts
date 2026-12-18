@@ -2,7 +2,7 @@ import { clearSession, readSession, updateTokens } from './session';
 
 declare global {
   interface Window {
-    __CMUL_CONFIG__?: { apiUrl?: string };
+    __CMUL_CONFIG__?: { apiUrl?: string; contactEmail?: string };
   }
 }
 

@@ -24,3 +24,18 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - name: Build production Docker image
+        run: docker build -t cmul-life-web:ci .
+      - name: Smoke-test production image
+        run: |
+          docker run -d --name cmul-web-ci -p 18080:8080 \
+            -e VITE_API_URL=https://api.example.test \
+            -e VITE_CONTACT_EMAIL=privacy@example.test \
+            cmul-life-web:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:18080/runtime-config.js | grep -q 'api.example.test'; then break; fi
+            sleep 1
+          done
+          curl -fsS http://localhost:18080/ | grep -q '<title>CMUL Life'
+          curl -fsS http://localhost:18080/runtime-config.js | grep -q 'api.example.test'
+          curl -fsS http://localhost:18080/runtime-config.js | grep -q 'privacy@example.test'

@@ -33,9 +33,9 @@ Railway injects `PORT`; the Nginx template listens on it automatically. The incl
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `VITE_API_URL` | yes | Public HTTPS origin of the separate API service, no trailing slash |
-| `VITE_CONTACT_EMAIL` | recommended | Contact email shown on the privacy page |
+| `VITE_CONTACT_EMAIL` | recommended | Contact email shown on the privacy page (runtime) |
 
-Do not set `PORT` manually; let Railway provide it.
+Do not set `PORT` manually; let Railway provide it. `VITE_API_URL` must be an `https://` origin: the container CSP allows remote API calls over HTTPS/WSS only (Railway public domains use HTTPS). If `VITE_API_URL` is missing, the client tries same-origin `/api` and the separate web service cannot serve the API.
 
 ### Local development
 
@@ -80,7 +80,7 @@ Open `http://localhost:8080`.
 
 ## Runtime API URL
 
-The container writes `/runtime-config.js` at startup from `VITE_API_URL`. The client reads `window.__CMUL_CONFIG__.apiUrl` before falling back to the build-time Vite value. This file is excluded from the service-worker precache and served with `no-store`, so changing the API domain on Railway does not require a rebuild or a PWA cache reset.
+The container writes `/runtime-config.js` at startup from `VITE_API_URL` and `VITE_CONTACT_EMAIL`. The client reads `window.__CMUL_CONFIG__.apiUrl` before falling back to the build-time Vite value. This file is excluded from the service-worker precache and served with `no-store`, so changing the API domain on Railway does not require a rebuild or a PWA cache reset.
 
 ## Shared contracts
 

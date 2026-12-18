@@ -11,9 +11,10 @@ COPY apps/web apps/web
 RUN pnpm --filter @cmul/shared build && pnpm --filter @cmul/web build
 
 FROM nginx:1.27-alpine
+COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 COPY deploy/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY deploy/40-cmul-runtime-config.sh /docker-entrypoint.d/40-cmul-runtime-config.sh
 RUN chmod +x /docker-entrypoint.d/40-cmul-runtime-config.sh
 ENV PORT=8080
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD-SHELL wget -qO- "http://127.0.0.1:${PORT}/" >/dev/null || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD wget -qO- "http://127.0.0.1:${PORT}/" >/dev/null || exit 1

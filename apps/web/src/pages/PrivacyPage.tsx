@@ -3,7 +3,8 @@ import { ShieldCheck } from 'lucide-react';
 import { Logo, LogoMark } from '../components/Logo';
 import { DisclaimerCard, SafetyBar } from '../components/ui';
 
-const contact = import.meta.env.VITE_CONTACT_EMAIL || 'privacy@cmul-life.example';
+const runtimeContact = (typeof window !== 'undefined' ? window.__CMUL_CONFIG__?.contactEmail : '') || '';
+const contact = runtimeContact.trim() || import.meta.env.VITE_CONTACT_EMAIL || 'privacy@cmul-life.example';
 
 export default function PrivacyPage() {
   return (
