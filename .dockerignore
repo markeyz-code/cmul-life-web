@@ -1,0 +1,16 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+.github
+.pnpm-home
+coverage
+*.log
+*.tsbuildinfo
+.env
+.env.*
+.DS_Store
+apps/web/test-results
+apps/web/playwright-report
+apps/web/tests

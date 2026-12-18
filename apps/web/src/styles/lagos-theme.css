@@ -1,0 +1,99 @@
+/* --------------------------------------------------------------------------
+   CMUL Life light surface system
+   White page/card backgrounds, rounded Lagos-inspired layout, pill controls.
+   Original CMUL Life branding, art and content.
+   -------------------------------------------------------------------------- */
+body.lagos-theme {
+  color-scheme: light;
+  background-color: #ffffff;
+  color: #10130f;
+  background-image: none;
+}
+body.lagos-theme .panel {
+  border-width: 1px;
+  border-color: rgba(16, 19, 15, .10);
+  background-color: #ffffff;
+  border-radius: 26px;
+  box-shadow: 0 18px 50px rgba(11, 61, 46, .08), inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+body.lagos-theme .panel-flat {
+  border-width: 1px;
+  border-color: rgba(16, 19, 15, .10);
+  background-color: #ffffff;
+  border-radius: 24px;
+}
+body.lagos-theme .border-ink { border-color: rgba(16, 19, 15, .13); }
+body.lagos-theme .border-2:not(.rounded-full):not(.rounded-2xl):not(.rounded-xl):not(.rounded-3xl):not(.rounded-lg) { border-radius: 18px; }
+body.lagos-theme .border:not(.rounded-full):not(.rounded-2xl):not(.rounded-xl):not(.rounded-3xl):not(.rounded-lg) { border-radius: 12px; }
+body.lagos-theme .btn {
+  border-radius: 999px;
+  border-color: rgba(16, 19, 15, .12);
+  box-shadow: 0 8px 22px rgba(11, 61, 46, .10);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+body.lagos-theme .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(11, 61, 46, .14); }
+body.lagos-theme .btn:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 4px 12px rgba(11, 61, 46, .1); }
+body.lagos-theme .btn-primary { background-color: #b8f26b; color: #07151d; border-color: transparent; }
+body.lagos-theme .btn-dark { background-color: #0b1e28; color: #ffffff; border-color: transparent; }
+body.lagos-theme .btn-sun { background-color: #ffd166; color: #07151d; border-color: transparent; }
+body.lagos-theme .btn-orange { background-color: #ff8b6a; color: #07151d; border-color: transparent; }
+body.lagos-theme .btn-danger { background-color: #d7263d; color: #ffffff; border-color: transparent; }
+body.lagos-theme .btn-ghost { background-color: #ffffff; color: #10130f; border-color: rgba(16, 19, 15, .16); box-shadow: none; }
+body.lagos-theme .btn-ghost:hover:not(:disabled) { background-color: #f2f7ee; box-shadow: none; }
+body.lagos-theme .btn-lilac { background-color: #d9b8ff; color: #07151d; border-color: transparent; box-shadow: 0 8px 22px rgba(141, 106, 214, .18); }
+body.lagos-theme .btn-lilac:hover:not(:disabled) { background-color: #e6ceff; }
+body.lagos-theme .input {
+  border-width: 1px;
+  border-color: rgba(16, 19, 15, .14);
+  border-radius: 16px;
+  background-color: #ffffff;
+  color: #10130f;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+body.lagos-theme .input::placeholder { color: rgba(16, 19, 15, .38); }
+body.lagos-theme .input:focus { border-color: rgba(11, 61, 46, .55); box-shadow: 0 0 0 4px rgba(184, 242, 107, .3); outline: none; }
+body.lagos-theme .label { color: rgba(16, 19, 15, .62); }
+body.lagos-theme .chip {
+  border-radius: 999px;
+  border-color: rgba(16, 19, 15, .14);
+  text-transform: none;
+  letter-spacing: .02em;
+}
+body.lagos-theme .sticker {
+  border-radius: 999px;
+  border-width: 1px;
+  border-color: transparent;
+  background-color: #ffd166;
+  color: #07151d;
+  transform: none;
+  box-shadow: none;
+  text-transform: none;
+  letter-spacing: .02em;
+}
+body.lagos-theme .nav-link {
+  border-radius: 16px;
+  border-width: 1px;
+  color: rgba(16, 19, 15, .7);
+  text-transform: none;
+  font-weight: 600;
+}
+body.lagos-theme .nav-link:hover { border-color: rgba(16, 19, 15, .1); background-color: #f2f7ee; color: #10130f; }
+body.lagos-theme .nav-link-active { background-color: #b8f26b; color: #07151d; border-color: transparent; box-shadow: 0 8px 20px rgba(11, 61, 46, .12); }
+body.lagos-theme .display-title { text-transform: none; letter-spacing: -0.045em; font-weight: 700; }
+body.lagos-theme .h1 { font-size: clamp(2.35rem, 5vw, 4.6rem); line-height: .98; text-transform: none; }
+body.lagos-theme .h2 { font-size: clamp(1.65rem, 2.6vw, 2.4rem); line-height: 1.04; text-transform: none; }
+body.lagos-theme .h3 { text-transform: none; letter-spacing: -0.02em; font-weight: 700; }
+body.lagos-theme .eyebrow { color: #145A3F; letter-spacing: .16em; }
+body.lagos-theme .sim-life-card {
+  background-image: radial-gradient(circle at 15% 20%, rgba(184, 242, 107, .32), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(93, 181, 229, .16), transparent 50%);
+  box-shadow: 0 16px 40px rgba(11, 61, 46, .08), inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+body.lagos-theme .sim-life-card .avatar-ring { box-shadow: 0 0 0 3px #b8f26b, 0 4px 14px rgba(11, 61, 46, .18); }
+body.lagos-theme .grid-paper { background-image: linear-gradient(rgba(16, 19, 15, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(16, 19, 15, .04) 1px, transparent 1px); }
+body.lagos-theme ::selection { background: #b8f26b; color: #07151d; }
+body.lagos-theme ::-webkit-scrollbar-track { background: #f4f1e8; }
+body.lagos-theme ::-webkit-scrollbar-thumb { background: #0b3d2e; border: 2px solid #f4f1e8; }
+body.lagos-theme * { scrollbar-color: #0b3d2e #f4f1e8; }

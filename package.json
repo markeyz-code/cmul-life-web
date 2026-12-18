@@ -1,0 +1,18 @@
+{
+  "name": "cmul-life-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CMUL Life web - React/Vite/PWA educational life-sim frontend",
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.9.0",
+  "scripts": {
+    "build": "pnpm --filter @cmul/shared build && pnpm --filter @cmul/web build",
+    "dev": "pnpm --filter @cmul/shared build && pnpm --filter @cmul/web dev",
+    "preview": "pnpm --filter @cmul/web preview",
+    "typecheck": "pnpm --filter @cmul/shared typecheck && pnpm --filter @cmul/web typecheck",
+    "test": "pnpm --filter @cmul/shared test && pnpm --filter @cmul/web test",
+    "test:e2e": "pnpm --filter @cmul/web test:e2e"
+  }
+}
