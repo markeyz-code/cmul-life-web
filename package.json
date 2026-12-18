@@ -11,8 +11,8 @@
     "build": "pnpm --filter @cmul/shared build && pnpm --filter @cmul/web build",
     "dev": "pnpm --filter @cmul/shared build && pnpm --filter @cmul/web dev",
     "preview": "pnpm --filter @cmul/web preview",
-    "typecheck": "pnpm --filter @cmul/shared typecheck && pnpm --filter @cmul/web typecheck",
-    "test": "pnpm --filter @cmul/shared test && pnpm --filter @cmul/web test",
+    "typecheck": "pnpm --filter @cmul/shared build && pnpm --filter @cmul/shared typecheck && pnpm --filter @cmul/web typecheck",
+    "test": "pnpm --filter @cmul/shared build && pnpm --filter @cmul/shared test && pnpm --filter @cmul/web test",
     "test:e2e": "pnpm --filter @cmul/web test:e2e"
   }
 }

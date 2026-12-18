@@ -1,6 +1,19 @@
 import { clearSession, readSession, updateTokens } from './session';
 
-const configuredRoot = ((import.meta.env.VITE_API_URL as string | undefined) || '').trim().replace(/\/$/, '');
+declare global {
+  interface Window {
+    __CMUL_CONFIG__?: { apiUrl?: string };
+  }
+}
+
+// Runtime config is written by the container entrypoint or injected by the host.
+// This lets one built image point at different Railway API domains without a rebuild.
+const runtimeRoot = (typeof window !== 'undefined' ? window.__CMUL_CONFIG__?.apiUrl || '' : '')
+  .trim()
+  .replace(/\/$/, '');
+const configuredRoot = (runtimeRoot || (import.meta.env.VITE_API_URL as string | undefined) || '')
+  .trim()
+  .replace(/\/$/, '');
 // Default to same-origin. Vite proxies /api and /socket.io in dev; nginx proxies them in Docker.
 const ROOT = configuredRoot || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:4310');
 export const API_BASE = ROOT.endsWith('/api') ? ROOT : `${ROOT}/api`;

@@ -1,5 +1,5 @@
 server {
-    listen 80;
+    listen ${PORT};
     server_name _;
     root /usr/share/nginx/html;
     index index.html;
@@ -17,6 +17,11 @@ server {
     # API is deployed separately. connect-src allows the external API over HTTPS/WSS.
     # Tighten this to your exact API origin after you set it.
     add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+
+    location = /runtime-config.js {
+        add_header Cache-Control "no-store, no-cache, must-revalidate";
+        try_files $uri =404;
+    }
 
     location = /sw.js {
         add_header Cache-Control "no-cache, no-store, must-revalidate";

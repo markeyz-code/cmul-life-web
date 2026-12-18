@@ -10,21 +10,34 @@ The API lives in a separate repository: [markeyz-code/cmul-life-api](https://git
 
 ![Sample houses](docs/screenshots/houses.png)
 
-## Features
+## Deploy on Railway
 
-- Four playable modes: Student, Patient, Visitor/Caregiver and Practitioner.
-- Custom Canvas 2D campus map with A* wayfinding, cutaway hospital rooms, ambient cast, zoom, minimap and mobile tap-to-move.
-- **White page/card surfaces**, rounded cards, pill navigation, lime/lilac accents and soft shadows.
-- Detailed original house exteriors — roofs, windows, doors, porches, balconies, water tanks, generators, fences, gates and compounds — for five residential zones.
-- Student desk, quizzes, exams, attendance, postings, clerkship, OSCE, journeys, shifts, social, leaderboard, quests and achievements.
-- Optional local-only portrait crop: images are resized in the browser, stored in `localStorage` and never uploaded.
-- PWA with offline shell, offline banner, low-bandwidth mode and reduced-motion support.
-- Persistent safety bar across public and authenticated pages.
-- Public guide, sourced Medilag history page, privacy/terms and admin CMS views.
+This repo is configured for **Railway** with `railway.json`, a `Dockerfile` (Nginx + Vite build) and runtime API URL injection.
 
-## Quick start
+1. In Railway, create a project and choose **Deploy from GitHub repo**.
+2. Select `markeyz-code/cmul-life-web`.
+3. Add a service variable:
 
-Requires Node 20+ and pnpm 10.
+```text
+VITE_API_URL=https://<your-cmul-life-api>.up.railway.app
+```
+
+   This is read at container startup; the image does not need rebuilding when the API domain changes.
+4. Generate a Railway public domain for the web service (`Settings → Networking → Generate Domain`).
+5. Copy that web URL into the API service as `WEB_ORIGIN`.
+
+Railway injects `PORT`; the Nginx template listens on it automatically. The included `railway.json` uses the Dockerfile builder and `/` as the health check.
+
+### Railway service variables
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `VITE_API_URL` | yes | Public HTTPS origin of the separate API service, no trailing slash |
+| `VITE_CONTACT_EMAIL` | recommended | Contact email shown on the privacy page |
+
+Do not set `PORT` manually; let Railway provide it.
+
+### Local development
 
 ```bash
 pnpm install
@@ -44,39 +57,30 @@ pnpm test:e2e       # requires the API repo running separately
 
 `pnpm test:e2e` starts the Vite server and expects the API at `http://localhost:4310`; run the API repo first. The web-only GitHub CI runs typecheck, unit tests and the production build.
 
-## Configuration
-
-Copy `.env.example` to `.env.local` or set these in your host dashboard:
-
-- `VITE_API_URL` — base URL of the separate API deployment, no trailing slash, e.g. `https://cmul-life-api.onrender.com`
-- `VITE_CONTACT_EMAIL` — public contact shown on the privacy page
-
-When the API is on another origin, set the API's `WEB_ORIGIN` to this site's exact origin. The client uses that URL for both REST and Socket.IO.
-
-## Deploy
-
-### Vercel
-
-This repo has a root `vercel.json` that builds the shared package and web app into `apps/web/dist`, with SPA rewrites. In the Vercel project:
-
-- Root directory: repository root
-- Install command: `pnpm install --frozen-lockfile`
-- Build command: `pnpm --filter @cmul/shared build && pnpm --filter @cmul/web build`
-- Output directory: `apps/web/dist`
-- Environment: `VITE_API_URL=https://<your-api-host>`
-
-### Netlify
-
-`netlify.toml` is included. Set `VITE_API_URL` in Site settings → Build & deploy → Environment.
-
-### Docker
+### Local Docker
 
 ```bash
-docker build --build-arg VITE_API_URL=https://<your-api-host> -t cmul-life-web .
-docker run -p 8080:80 cmul-life-web
+docker build -t cmul-life-web .
+docker run --rm -p 8080:8080 -e VITE_API_URL=http://localhost:4310 cmul-life-web
 ```
 
-The included Nginx config allows API calls over HTTPS/WSS; tighten the `connect-src` directive to your exact API origin.
+Open `http://localhost:8080`.
+
+## Features
+
+- Four playable modes: Student, Patient, Visitor/Caregiver and Practitioner.
+- Custom Canvas 2D campus map with A* wayfinding, cutaway hospital rooms, ambient cast, zoom, minimap and mobile tap-to-move.
+- **White page/card surfaces**, rounded cards, pill navigation, lime/lilac accents and soft shadows.
+- Detailed original house exteriors — roofs, windows, doors, porches, balconies, water tanks, generators, fences, gates and compounds — for five residential zones.
+- Student desk, quizzes, exams, attendance, postings, clerkship, OSCE, journeys, shifts, social, leaderboard, quests and achievements.
+- Optional local-only portrait crop: images are resized in the browser, stored in `localStorage` and never uploaded.
+- PWA with offline shell, offline banner, low-bandwidth mode and reduced-motion support.
+- Persistent safety bar across public and authenticated pages.
+- Public guide, sourced Medilag history page, privacy/terms and admin CMS views.
+
+## Runtime API URL
+
+The container writes `/runtime-config.js` at startup from `VITE_API_URL`. The client reads `window.__CMUL_CONFIG__.apiUrl` before falling back to the build-time Vite value. This file is excluded from the service-worker precache and served with `no-store`, so changing the API domain on Railway does not require a rebuild or a PWA cache reset.
 
 ## Shared contracts
 

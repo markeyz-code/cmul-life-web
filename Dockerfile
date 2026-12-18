@@ -8,14 +8,12 @@ COPY packages/shared/package.json packages/shared/package.json
 RUN pnpm install --frozen-lockfile --filter @cmul/web...
 COPY packages/shared packages/shared
 COPY apps/web apps/web
-ARG VITE_API_URL=
-ARG VITE_CONTACT_EMAIL=
-ENV VITE_API_URL=$VITE_API_URL
-ENV VITE_CONTACT_EMAIL=$VITE_CONTACT_EMAIL
 RUN pnpm --filter @cmul/shared build && pnpm --filter @cmul/web build
 
 FROM nginx:1.27-alpine
-COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/apps/web/dist /usr/share/nginx/html
-EXPOSE 80
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD wget -qO- http://127.0.0.1/ >/dev/null || exit 1
+COPY deploy/nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY deploy/40-cmul-runtime-config.sh /docker-entrypoint.d/40-cmul-runtime-config.sh
+RUN chmod +x /docker-entrypoint.d/40-cmul-runtime-config.sh
+ENV PORT=8080
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD-SHELL wget -qO- "http://127.0.0.1:${PORT}/" >/dev/null || exit 1
