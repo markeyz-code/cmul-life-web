@@ -29,8 +29,11 @@ export default defineNuxtConfig({
     },
   },
   runtimeConfig: {
+    apiUrl: process.env.NUXT_API_URL || 'https://cmul-life-api.up.railway.app',
+    surveyIngestKey: process.env.NUXT_SURVEY_INGEST_KEY || '',
     public: {
       appUrl: process.env.NUXT_PUBLIC_APP_URL || 'https://cmul-life-web.up.railway.app',
+      surveyOpen: process.env.NUXT_PUBLIC_SURVEY_OPEN === 'true',
     },
   },
   nitro: {

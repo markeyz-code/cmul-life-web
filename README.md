@@ -34,6 +34,8 @@ The Nuxt app's README covers the editable sample data, the gameplay rules, disab
 
 To deploy it, create a second Railway service from this repo and set its root directory to `landing`. Use `landing/Dockerfile` and the existing `landing/railway.json`. Do not point the existing React web service at `landing`.
 
+The landing also hosts `/survey`, with separate pages for students, staff, patients and caregivers, and department content owners. Submissions are proxied to the API's survey endpoint and are closed by default. Set `NUXT_PUBLIC_SURVEY_OPEN=true` only when the API service has `SURVEY_OPEN=true` and a matching `SURVEY_INGEST_KEY`/`NUXT_SURVEY_INGEST_KEY`. The landing README has the full survey notes and admin export commands.
+
 ## Deploy on Railway
 
 This repo is configured for **Railway** with `railway.json`, a `Dockerfile` (Nginx + Vite build) and runtime API URL injection.

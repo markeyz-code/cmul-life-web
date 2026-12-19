@@ -2,6 +2,23 @@
 const config = useRuntimeConfig();
 const appUrl = computed(() => String(config.public.appUrl || '').replace(/\/$/, ''));
 const progress = usePageProgress();
+const route = useRoute();
+
+const sectionLinks = [
+  { label: 'Play modes', hash: '#characters' },
+  { label: 'How it works', hash: '#how' },
+  { label: 'Demo', hash: '#demo' },
+  { label: 'Story', hash: '#story' },
+];
+
+function followSection(event: MouseEvent, hash: string): void {
+  if (route.path !== '/') return;
+  event.preventDefault();
+  const target = document.querySelector(hash);
+  if (!target) return;
+  target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  history.replaceState(null, '', hash);
+}
 </script>
 
 <template>
@@ -22,10 +39,15 @@ const progress = usePageProgress();
       </a>
 
       <nav class="main-nav" aria-label="Main navigation">
-        <a href="#characters">Play modes</a>
-        <a href="#how">How it works</a>
-        <a href="#demo">Demo</a>
-        <a href="#story">Story</a>
+        <a
+          v-for="link in sectionLinks"
+          :key="link.hash"
+          :href="`/${link.hash}`"
+          @click="followSection($event, link.hash)"
+        >
+          {{ link.label }}
+        </a>
+        <a href="/survey" :aria-current="route.path.startsWith('/survey') ? 'page' : undefined">Survey</a>
       </nav>
 
       <a class="signup" :href="`${appUrl}/login?mode=signup`">Sign up free</a>

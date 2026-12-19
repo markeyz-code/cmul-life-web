@@ -19,7 +19,8 @@ const appUrl = computed(() => String(config.public.appUrl || '').replace(/\/$/, 
         <span>CMUL LIFE</span>
       </a>
       <nav aria-label="Footer navigation">
-        <a href="#story">Story</a>
+        <a href="/#story">Story</a>
+        <a href="/survey">Survey</a>
         <a :href="`${appUrl}/privacy`">Privacy</a>
         <a :href="`${appUrl}/terms`">Terms</a>
       </nav>

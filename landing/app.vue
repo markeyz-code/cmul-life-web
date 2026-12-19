@@ -19,16 +19,7 @@ onBeforeUnmount(() => {
     <SiteTopStrip />
     <SiteHeader />
     <main id="main">
-      <HeroSection />
-      <PlayableMap />
-      <CampusVitals />
-      <TickerBar />
-      <InsideGame />
-      <CharacterSelect />
-      <StoryPin />
-      <DailyLoop />
-      <DemoPass />
-      <HazardNotice />
+      <NuxtPage />
     </main>
     <SiteFooter />
   </div>

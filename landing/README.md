@@ -48,8 +48,21 @@ The sections are in this order, with one component each:
 9. `StoryPin.vue` and `StoryScene.vue`: pinned clipboard story with four scene illustrations.
 10. `DailyLoop.vue`: Rx prescription pad with four doses.
 11. `DemoPass.vue`: swinging lanyard badge with the demo login.
-12. `HazardNotice.vue`: striped unofficial and emergency notice.
-13. `SiteFooter.vue`: Story, Privacy and Terms.
+12. `SurveyCTA.vue`: links to the four stakeholder survey pages.
+13. `HazardNotice.vue`: striped unofficial and emergency notice.
+14. `SiteFooter.vue`: Story, Survey, Privacy and Terms.
+
+The survey pages are separate Nuxt routes:
+
+- `/survey` lists the four tracks.
+- `/survey/students` uses the student questionnaire.
+- `/survey/staff` uses the staff questionnaire.
+- `/survey/patients` uses the patient and caregiver questionnaire.
+- `/survey/departments` is a department content-owner contact and scope form.
+
+The forms come from `data/surveys.ts`, generated from the stakeholder questionnaire kit. Every choice question adds an `Other (please specify)` option with a writable answer field. The form uses one section per step and does not save drafts locally.
+
+The landing's `server/api/survey.post.ts` proxy forwards submissions to the API. The pages are open for viewing but submissions stay closed until both the landing and API flags are enabled. The API URL and ingest key are server-only variables.
 
 The game state lives in `composables/useGame.ts`. Sound is in `useSound.ts`, motion pause is in `useMotion.ts`, and page progress is in `usePageProgress.ts`.
 
@@ -112,6 +125,27 @@ Also in `data/sample.ts`:
 
 The four monitor readouts come from `VITALS` and render in the page order.
 
+## Stakeholder survey pages
+
+The survey is gated in two places:
+
+- Landing service: set `NUXT_PUBLIC_SURVEY_OPEN=true` to show forms as open and enable submit. It defaults to `false`, so the forms are previewable but not submittable.
+- API service: set `SURVEY_OPEN=true` to accept submissions. It also needs `SURVEY_INGEST_KEY` set to a long random value.
+
+The landing service needs the same key as `NUXT_SURVEY_INGEST_KEY`. Keep both keys private. Do not set the survey flags until institutional, ethics and privacy approvals are complete.
+
+Useful API endpoints for the admin once the API is running:
+
+```text
+POST /api/surveys
+GET  /api/admin/surveys?audience=students
+GET  /api/admin/surveys/export.csv?audience=students
+```
+
+The two admin endpoints require a signed-in admin token. Responses are stored in the `survey_responses` collection in the existing API store, so production uses MongoDB. The API stores answers only, not IP addresses. The page itself does not include a patient record and does not provide diagnosis or treatment advice.
+
+Survey pages show the planning status. They are not an official CMUL or LUTH survey until the institutional approvals and the official content sign-off exist.
+
 ## Disable the demo account before public deployment
 
 This landing page does not create accounts or seed users. The demo pass links to the existing CMUL Life app.
@@ -145,7 +179,7 @@ Pause freezes CSS ambient animation and leaves scroll-driven reveals and the gam
 
 This phase is the landing page and the self-contained demo. It does not include:
 
-- Account system, auth flows or server persistence for this landing page. The demo login links back to the existing app.
+- Account system or auth flows for this landing page. The demo login links back to the existing app. Survey submissions go to the separate API.
 - Leaderboard or server-backed XP.
 - Real multiplayer presence or chat.
 - CMS or persistence for the sample data.
@@ -165,6 +199,7 @@ This phase is the landing page and the self-contained demo. It does not include:
 ## Checks run
 
 - `pnpm typecheck` passes.
+- Survey pages passed a browser check: four cards, Other text entry, section navigation and a submitted student response. The API stored the answers and returned them through the admin listing and CSV export.
 - `pnpm build` passes.
 - Production browser smoke checks at 1440×1000 and 390×844 pass with no console errors.
 - The quest chain completes: OPD, Records, Pharmacy, then Replay resets the run. The final state showed XP 120, Game Naira 4,000 and level 3.
@@ -172,10 +207,11 @@ This phase is the landing page and the self-contained demo. It does not include:
 - The story ticks all four items in order on scroll. At a 1500px tall viewport it unpins and shows the static completed state.
 - Reduced motion reaches the OPD in one jump. The service worker registers in production.
 - Production transfer was about 200KB for HTML, CSS, JavaScript and the font stylesheet before font files. The production build reported 573KB gzip total. No image or audio files are present.
+- The API e2e suite passes 17 tests, including survey open/closed behavior, key enforcement, storage and admin export.
 
 ## Reference
 
-The design reference used for the illustration and layout is the supplied four page PDF `CMUL Life landing redesign.pdf`. The character and campus art are simplified original SVG drawings. No official crest is copied.
+The design reference used for the illustration and layout is the supplied four page PDF `CMUL Life landing redesign.pdf`. The character and campus art are simplified original SVG drawings. No official crest is copied. The survey wording comes from `CMUL-Life-Stakeholder-Questionnaire-Kit.docx` and the working content inventory workbook.
 
 
 ## Deploy on Railway
@@ -187,7 +223,11 @@ Service settings:
 - Builder: Dockerfile
 - Root directory: `landing` (for the monorepo copy) or the repo root (for the standalone copy)
 - Healthcheck path: `/`
-- Variable: `NUXT_PUBLIC_APP_URL=https://cmul-life-web.up.railway.app` (or the current app URL)
+- Variables:
+  - `NUXT_PUBLIC_APP_URL=https://cmul-life-web.up.railway.app` (or the current app URL)
+  - `NUXT_API_URL=https://cmul-life-api.up.railway.app`
+  - `NUXT_SURVEY_INGEST_KEY` (same secret as the API, only when the survey is approved to open)
+  - `NUXT_PUBLIC_SURVEY_OPEN=false` until approvals are complete
 - Do not set `PORT`; Railway injects it.
 
-The image builds `.output`, starts `node .output/server/index.mjs`, and serves the PWA from the same port. The existing React web service and the API repo stay unchanged.
+The image builds `.output`, starts `node .output/server/index.mjs`, and serves the PWA from the same port. The API repo now has the survey endpoint described below.
