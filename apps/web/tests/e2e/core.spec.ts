@@ -35,6 +35,25 @@ test.describe('CMUL Life core flows', () => {
     await expect(page.locator('.landing-quest')).toContainText('Pick your run');
   });
 
+  test('mobile navigation fills the screen without pushing the page down', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const heading = page.getByRole('heading', { level: 1 });
+    const before = await heading.boundingBox();
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    const menu = page.locator('#landing-mobile-menu');
+    await expect(menu).toBeVisible();
+    const box = await menu.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(389);
+    expect(box?.height).toBeGreaterThanOrEqual(843);
+    const after = await heading.boundingBox();
+    expect(after?.y).toBe(before?.y);
+    await expect(page.getByRole('link', { name: /play modes/i }).last()).toBeVisible();
+    await page.getByRole('dialog', { name: 'Site navigation' }).getByRole('button', { name: 'Close navigation' }).click();
+    await expect(menu).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Open navigation' })).toBeVisible();
+  });
+
   test('auth split screen keeps the side panel fixed while the form scrolls', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 700 });
     await page.goto('/login?mode=signup');

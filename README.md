@@ -8,6 +8,8 @@ The API lives in a separate repository: [markeyz-code/cmul-life-api](https://git
 
 ![CMUL Life landing](docs/screenshots/landing.png)
 
+![Full-screen mobile menu](docs/screenshots/landing-mobile-menu.png)
+
 ![Full landing page](docs/screenshots/landing-full.png)
 
 ![Stacked scroll view](docs/screenshots/landing-stack.png)
@@ -76,6 +78,7 @@ Open `http://localhost:8080`.
 - Custom Canvas 2D campus map with A* wayfinding, cutaway hospital rooms, ambient cast, zoom, minimap and mobile tap-to-move.
 - Dark editorial landing redesign with a yellow safety strip, oversized CMUL LIFE wordmark, original skyline, lime stats strip, color-coded run cards, cream learning section and lavender demo panel.
 - Game-like scroll layer: sticky stacked panels, staggered reveal choreography, hero parallax, pointer-tilt run cards and a live Landing Quest HUD that can jump to the next zone.
+- Full-screen mobile route menu that overlays the page, locks body scroll and uses large numbered links instead of pushing content down.
 - **White page/card surfaces** across the authenticated app, rounded cards, pill navigation, lime/lilac accents and soft shadows.
 - Detailed original house exteriors — roofs, windows, doors, porches, balconies, water tanks, generators, fences, gates and compounds — for five residential zones.
 - Student desk, quizzes, exams, attendance, postings, clerkship, OSCE, journeys, shifts, social, leaderboard, quests and achievements.
@@ -94,9 +97,9 @@ The container writes `/runtime-config.js` at startup from `VITE_API_URL` and `VI
 
 ## Testing
 
-- 13 browser end-to-end checks (Playwright) live in `apps/web/tests/e2e` and exercise the full stack with the separate API repo running.
+- 14 browser end-to-end checks (Playwright) live in `apps/web/tests/e2e` and exercise the full stack with the separate API repo running.
 - Unit tests cover shared logic and React components via Vitest/Testing Library.
-- Latest full-project verification: 14 unit tests, 13 API e2e tests and 13 browser e2e checks, plus typecheck and production build.
+- Latest full-project verification: 14 unit tests, 13 API e2e tests and 14 browser e2e checks, plus typecheck and production build.
 
 ## Safety and data
 

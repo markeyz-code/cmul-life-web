@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { api } from '../lib/api';
@@ -13,6 +13,13 @@ const navLinks = [
   { href: '#modes', label: 'Play modes' },
   { href: '#how', label: 'How it works' },
   { href: '#demo', label: 'Demo' },
+];
+
+const mobileLinks = [
+  { href: '#modes', label: 'Play modes', route: false },
+  { href: '#how', label: 'How it works', route: false },
+  { href: '#demo', label: 'Demo', route: false },
+  { href: '/medilag', label: 'Medilag story', route: true },
 ];
 
 const tickerItems = [
@@ -145,6 +152,7 @@ export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [stats, setStats] = useState({ questions: 100, scenarios: 12, locations: 39, characters: 50 });
   const [quest, setQuest] = useState({ step: 0, label: '' });
+  const menuCloseRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     api
@@ -219,6 +227,36 @@ export default function LandingPage() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    const focusTimer = window.setTimeout(() => menuCloseRef.current?.focus(), 40);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [menuOpen]);
+
+  const handleMobileAnchor = (event: ReactMouseEvent<HTMLAnchorElement>, href: string) => {
+    event.preventDefault();
+    setMenuOpen(false);
+    const reduce =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+      document.body.classList.contains('reduce-motion');
+    window.setTimeout(() => {
+      const target = document.querySelector<HTMLElement>(href);
+      if (!target) return;
+      const stickyOffset = Number.parseFloat(window.getComputedStyle(target).top) || 0;
+      window.scrollTo({ top: Math.max(0, documentTop(target) - stickyOffset), behavior: reduce ? 'auto' : 'smooth' });
+    }, 80);
+  };
+
   const scrollToStep = (step: number) => {
     const target = document.querySelector<HTMLElement>(`[data-landing-step="${step}"]`);
     if (!target) return;
@@ -286,7 +324,7 @@ export default function LandingPage() {
             <button
               type="button"
               className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F7F1DF]/20 text-[#F7F1DF] lg:hidden"
-              aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation'}
               aria-expanded={menuOpen}
               aria-controls="landing-mobile-menu"
               onClick={() => setMenuOpen((value) => !value)}
@@ -296,29 +334,107 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {menuOpen && (
-          <div id="landing-mobile-menu" className="border-t border-[#F7F1DF]/10 bg-[#071711] px-4 pb-6 pt-2 lg:hidden">
-            <nav className="mx-auto flex max-w-[1320px] flex-col" aria-label="Mobile">
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={closeMenu}
-                  className="border-b border-[#F7F1DF]/10 py-4 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F7F1DF]/80"
-                >
-                  {link.label}
-                </a>
-              ))}
-              <Link to="/medilag" onClick={closeMenu} className="border-b border-[#F7F1DF]/10 py-4 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F7F1DF]/80">
-                Medilag story
-              </Link>
-              <Link to={user ? '/play' : '/login?mode=signup'} onClick={closeMenu} className="mt-5 rounded-full bg-[#D7FF3F] px-5 py-3 text-center text-sm font-bold text-[#071711]">
-                {user ? 'Back to campus' : 'Sign up free'}
-              </Link>
-            </nav>
-          </div>
-        )}
       </header>
+
+      {menuOpen && (
+        <div
+          id="landing-mobile-menu"
+          className="landing-mobile-menu fixed inset-0 z-[80] flex h-[100dvh] flex-col overflow-y-auto bg-[#071711] text-[#F7F1DF] lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site navigation"
+        >
+          <div className="bg-[#F5D35C] px-4 py-2 text-center font-mono text-[8px] font-semibold uppercase leading-tight tracking-[0.14em] text-[#071711]">
+            <span className="font-bold">Educational only.</span> Not medical advice. Game Naira is fictional and cannot be withdrawn.
+          </div>
+
+          <div className="relative flex items-center justify-between px-5 py-4">
+            <Link to="/" onClick={closeMenu} aria-label="CMUL Life home">
+              <LandingBrand />
+            </Link>
+            <button
+              ref={menuCloseRef}
+              type="button"
+              onClick={closeMenu}
+              aria-label="Close navigation"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#F7F1DF]/20 bg-[#F7F1DF] text-[#071711] transition-colors hover:bg-[#D7FF3F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D7FF3F]"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="pointer-events-none absolute -right-24 top-56 h-64 w-64 rounded-full border-[36px] border-[#D7FF3F]/5" aria-hidden="true" />
+          <div className="pointer-events-none absolute -left-24 bottom-24 h-64 w-64 rounded-full bg-[#D4B8FF]/5 blur-3xl" aria-hidden="true" />
+
+          <div className="relative flex flex-1 flex-col px-5 pb-4 pt-2">
+            <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.22em] text-[#D7FF3F]">Choose your route</p>
+            <nav className="mt-3 flex flex-col" aria-label="Mobile">
+              {mobileLinks.map((link, index) =>
+                link.route ? (
+                  <Link
+                    key={link.href}
+                    to={link.href}
+                    onClick={closeMenu}
+                    className="landing-mobile-menu-item group flex items-center gap-4 border-b border-[#F7F1DF]/10 py-4"
+                    style={{ animationDelay: `${100 + index * 70}ms` }}
+                  >
+                    <span className="w-6 shrink-0 font-mono text-[9px] font-semibold text-[#D7FF3F]">0{index + 1}</span>
+                    <span className="flex-1 font-display text-[30px] font-bold uppercase leading-[0.95] tracking-[-0.045em] text-[#F7F1DF] transition-colors group-hover:text-[#D7FF3F] sm:text-[38px]">
+                      {link.label}
+                    </span>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#F7F1DF]/20 text-[#F7F1DF] transition-colors group-hover:border-[#D7FF3F] group-hover:bg-[#D7FF3F] group-hover:text-[#071711]">
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </Link>
+                ) : (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={(event) => handleMobileAnchor(event, link.href)}
+                    className="landing-mobile-menu-item group flex items-center gap-4 border-b border-[#F7F1DF]/10 py-4"
+                    style={{ animationDelay: `${100 + index * 70}ms` }}
+                  >
+                    <span className="w-6 shrink-0 font-mono text-[9px] font-semibold text-[#D7FF3F]">0{index + 1}</span>
+                    <span className="flex-1 font-display text-[30px] font-bold uppercase leading-[0.95] tracking-[-0.045em] text-[#F7F1DF] transition-colors group-hover:text-[#D7FF3F] sm:text-[38px]">
+                      {link.label}
+                    </span>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#F7F1DF]/20 text-[#F7F1DF] transition-colors group-hover:border-[#D7FF3F] group-hover:bg-[#D7FF3F] group-hover:text-[#071711]">
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </a>
+                ),
+              )}
+            </nav>
+
+            <div className="mt-8 border-t border-[#F7F1DF]/10 pt-5">
+              <p className="font-display text-2xl font-bold leading-tight tracking-[-0.035em] text-[#F7F1DF]">The campus is waiting.</p>
+              <p className="mt-1 max-w-[280px] text-xs leading-relaxed text-[#F7F1DF]/50">Four ways in. One shared Idi-Araba. Pick your pressure.</p>
+            </div>
+          </div>
+
+          <div className="relative border-t border-[#F7F1DF]/10 px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-4">
+            <Link
+              to={user ? '/play' : '/login?mode=signup'}
+              onClick={closeMenu}
+              className="flex w-full items-center justify-center rounded-full bg-[#D7FF3F] px-5 py-4 text-sm font-bold text-[#071711] transition-colors hover:bg-[#F7F1DF]"
+            >
+              {user ? 'Back to campus' : 'Sign up free'}
+            </Link>
+            {!user && (
+              <p className="mt-3 text-center font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#F7F1DF]/45">
+                Already playing?{' '}
+                <Link to="/login" onClick={closeMenu} className="text-[#D7FF3F] underline underline-offset-4">
+                  Log in
+                </Link>
+              </p>
+            )}
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#F7F1DF]/10 pt-3 font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-[#F7F1DF]/35">
+              <span>Sample world · Idi-Araba</span>
+              <span>50 characters</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       <main>
         <section className={`landing-hero relative isolate overflow-hidden bg-[#0B1A2A] ${paused ? 'landing-paused' : ''}`}>
