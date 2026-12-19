@@ -229,7 +229,7 @@ export default function SettingsPage() {
             {devCode && (
               <div className="mt-2 border-2 border-dashed border-orange bg-orange/10 p-2">
                 <p className="text-[10px] font-bold text-orange">Development code: <span className="font-mono">{devCode}</span></p>
-                <p className="text-[9px] text-ink/45">Shown only in dev mode. Configure SMTP for production.</p>
+                <p className="text-[9px] text-ink/45">Shown only in local development. Production uses Resend.</p>
                 <div className="mt-1.5 flex gap-1.5">
                   <input className="input h-8 w-28 text-xs" value={verifyCode} maxLength={6} onChange={(event) => setVerifyCode(event.target.value.replace(/\D/g, ''))} placeholder="6-digit" />
                   <Button size="sm" onClick={() => void confirmVerification()} disabled={verifyCode.length !== 6}>Confirm</Button>
