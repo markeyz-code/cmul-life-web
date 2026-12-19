@@ -52,7 +52,7 @@ Landing/guide/privacy/Medilag; auth split-screen fixed-side-panel scrolling; stu
 - Printable route layout under print emulation: app chrome hidden, article visible, safety footer retained.
 - Original screenshots captured from the running app in `docs/screenshots/`.
 - Auth split-screen: left panel stays fixed while the right form scrolls in its own column (1440×700 assertion plus manual check).
-- White light surface theme visually checked on landing, login, map, hospital, student, guide, Medilag, settings and 390×844 mobile; detailed house facades checked at the residential close.
+- New dark landing redesign (from the supplied *Landing page* reference) visually checked at desktop and 390×844 mobile; authenticated app white surfaces, login, map, hospital, student, guide, Medilag, settings and detailed house facades re-checked.
 - Sourced Medilag page checked for source links, distinction between real history and fictional vignettes.
 - Local portrait cropper checked: file selection, crop sliders, local storage write, image display; no network upload.
 - Hospital cutaway render, patient OPD start point and walk-in pathfinding inspected at desktop and 390×844 mobile sizes.

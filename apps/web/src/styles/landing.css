@@ -1,0 +1,60 @@
+.landing-root {
+  color-scheme: dark;
+  background: #071712;
+  color: #f7f1df;
+}
+
+.landing-wordmark {
+  font-family: 'Archivo Black', 'Space Grotesk', system-ui, sans-serif;
+  font-size: clamp(3.1rem, 12.4vw, 12rem);
+  line-height: 0.78;
+  letter-spacing: -0.075em;
+  white-space: nowrap;
+}
+
+.landing-ticker-track {
+  animation: landing-marquee 34s linear infinite;
+}
+.landing-ticker:hover .landing-ticker-track {
+  animation-play-state: paused;
+}
+@keyframes landing-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.landing-route {
+  animation: landing-route 2.8s linear infinite;
+}
+@keyframes landing-route {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -17.1; }
+}
+.landing-paused .landing-route,
+.landing-paused .landing-float {
+  animation-play-state: paused;
+}
+
+.landing-float {
+  animation: landing-float 6s ease-in-out infinite;
+}
+@keyframes landing-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(1deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-route,
+  .landing-ticker-track,
+  .landing-float {
+    animation: none !important;
+  }
+}
+body.reduce-motion .landing-route,
+body.reduce-motion .landing-ticker-track,
+body.reduce-motion .landing-float,
+body.low-bandwidth .landing-route,
+body.low-bandwidth .landing-ticker-track,
+body.low-bandwidth .landing-float {
+  animation: none !important;
+}

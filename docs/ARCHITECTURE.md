@@ -79,7 +79,7 @@ NestJS API ──── Socket.IO gateway (presence + chat)
    └── JSON fallback (single-node dev)
 ```
 
-In development, Vite proxies `/api` and `/socket.io` to the API, so the browser remains same-origin. In production Docker, nginx performs the same proxy. When the frontend is on a separate host (this repo deploys to Railway), the web container writes `/runtime-config.js` from `VITE_API_URL` at startup and the API must allow the web origin through `WEB_ORIGIN`.
+In development, Vite proxies `/api` and `/socket.io` to the API, so the browser remains same-origin. In production Docker, nginx performs the same proxy. When the frontend is on a separate host (Railway split deploy), the web container receives `VITE_API_URL` at runtime and writes it to `/runtime-config.js`; set `WEB_ORIGIN` on the API to the web origin.
 
 ## 5. Domain model
 
@@ -123,7 +123,7 @@ One profile per user in `profiles`:
 
 **Housing:** residential zones use a detailed exterior renderer: roof, porch or balcony, windows with security bars, doors, water tanks, generators, fences, gates, cars and compounds. Current sample housing: `student-hostel`, `doctors-quarters`, `staff-bungalow`, `idi-araba-family-house`, `guest-house`. Houses are illustrative, not real addresses.
 
-**UI surfaces:** page and card backgrounds are white. Rounded cards, pill navigation, lime active states, lilac calls to action and soft shadows are provided by `apps/web/src/styles/lagos-theme.css`. The styling layer is separate from Tailwind utility processing.
+**UI surfaces:** authenticated pages and cards use white backgrounds with rounded cards, pill navigation, lime active states, lilac calls to action and soft shadows via `apps/web/src/styles/lagos-theme.css`. The public landing uses the dark editorial redesign from the supplied *Landing page* reference (yellow safety strip, stacked sections, oversized CMUL LIFE wordmark, lime/coral/yellow/lilac accents, original skyline art and CTA panels) in `apps/web/src/styles/landing.css`.
 
 **Patient entry:** a patient character starts just outside the OPD cutaway; students keep the main-gate spawn and visitor/practitioner characters can route to OPD from the Hospital mode control.
 
@@ -244,6 +244,6 @@ Daily (3) and weekly (2) quests are deterministically picked from templates per 
 3. MBBS is the only programme exposed in the UI; `student.program` exists in the type model for future programmes.
 4. Small-group/mentor features are player social features, not clinical supervision.
 5. The backend uses a generic document repository rather than Mongoose schemas to preserve JSON/Mongo parity; validation lives in services and DTOs.
-6. SMTP is optional. Dev school-email codes are returned to the client and logged; production should configure SMTP and turn off dev code exposure.
+6. Resend email is optional. Dev school-email codes are returned to the client and logged outside production; production uses `RESEND_API_KEY`/`RESEND_FROM` and never returns dev codes.
 7. No real-time voice, file uploads, payments, advertisements, telemedicine or real appointment booking.
 8. Analytics is operational, not clinical research.

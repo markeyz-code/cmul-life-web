@@ -1,45 +1,108 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  BookOpen,
-  ChevronRight,
-  Compass,
-  Gamepad2,
-  GraduationCap,
-  HeartPulse,
-  MapPin,
-  ShieldCheck,
-  Sparkles,
-  Stethoscope,
-  Users,
-  Wallet,
-  Wifi,
-} from 'lucide-react';
-import { MODE_BLURB, MODE_LABEL, type PlayerMode } from '@cmul/shared';
-import { Logo, LogoMark } from '../components/Logo';
-import { Button } from '../components/Button';
-import { CampusPoster } from '../components/CampusPoster';
-import { DisclaimerCard, SafetyBar } from '../components/ui';
-import { useAuthStore } from '../store/auth';
+import { Menu, X } from 'lucide-react';
 import { api } from '../lib/api';
+import { useAuthStore } from '../store/auth';
+import { LandingBrand } from '../components/landing/LandingBrand';
+import { HeroScene } from '../components/landing/HeroScene';
+import { NeedsPreview } from '../components/landing/NeedsPreview';
+import { RouteIllustration } from '../components/landing/RouteIllustration';
+import '../styles/landing.css';
 
-const modeCards: { mode: PlayerMode; icon: typeof BookOpen; tone: string; tag: string }[] = [
-  { mode: 'student', icon: GraduationCap, tone: 'bg-[#B8F26B] text-[#07151D]', tag: 'MBBS pathway' },
-  { mode: 'patient', icon: HeartPulse, tone: 'bg-[#FF9A78] text-[#07151D]', tag: 'Find the right clinic' },
-  { mode: 'visitor', icon: Users, tone: 'bg-[#FFD166] text-[#07151D]', tag: 'Wards & visiting' },
-  { mode: 'practitioner', icon: Stethoscope, tone: 'bg-[#D9B8FF] text-[#07151D]', tag: 'Shifts & handover' },
+const navLinks = [
+  { href: '#modes', label: 'Play modes' },
+  { href: '#how', label: 'How it works' },
+  { href: '#demo', label: 'Demo' },
 ];
 
-const pills = [
-  { icon: Wifi, label: 'Low-bandwidth PWA' },
-  { icon: ShieldCheck, label: 'No real patient data' },
-  { icon: Wallet, label: 'Fictional Game Naira' },
+const tickerItems = [
+  '+40 XP reach the OPD',
+  '+30 XP pay at records',
+  '+50 XP collect your drugs',
+  '+15 XP study session',
+  'Triage first',
+  'Ask staff',
+  'Verify the route',
+];
+
+const runs = [
+  {
+    tag: '01 · Med pathway',
+    title: 'Medical Student',
+    body: 'Lectures, dissection, postings, quizzes and the beautiful chaos of finals.',
+    tone: 'bg-[#D7FF3F]',
+  },
+  {
+    tag: '02 · Find the right clinic',
+    title: 'Hospital Patient',
+    body: 'Find the entrance, queue at records, pay, get triaged, collect drugs.',
+    tone: 'bg-[#FF6B4A]',
+  },
+  {
+    tag: '03 · Wards and visiting',
+    title: 'Visitor or Caregiver',
+    body: 'Locate wards, learn visiting rules and find the facilities a relative needs.',
+    tone: 'bg-[#FFD166]',
+  },
+  {
+    tag: '04 · Shifts and handover',
+    title: 'Practitioner',
+    body: 'Run shifts, triage, refer, write handovers and keep the ward moving.',
+    tone: 'bg-[#D4B8FF]',
+  },
+];
+
+const learnItems = [
+  {
+    number: '01',
+    title: 'Navigate, don’t guess',
+    body: 'Walk a cutaway map, step inside the OPD, set a waypoint and confirm the right service point.',
+  },
+  {
+    number: '02',
+    title: 'Study with pressure',
+    body: 'Timetable check-ins, lecture sprints, spaced repetition, OSCE ordering and timed mock exams.',
+  },
+  {
+    number: '03',
+    title: 'Play the crowd',
+    body: '50 fictional staff, patients, students and relatives. See other players and join study groups.',
+  },
+  {
+    number: '04',
+    title: 'Safety is a mechanic',
+    body: 'Triage priority, privacy, consent and SBAR handover are rewarded, never bypassed.',
+  },
+];
+
+const dailySteps = [
+  {
+    number: '01',
+    title: 'Wake.',
+    body: 'Check the clock and your needs. Hunger, energy, hygiene and social all move.',
+  },
+  {
+    number: '02',
+    title: 'Move.',
+    body: 'Walk the dollhouse map with taps or WASD. Your waypoint draws a walkable route.',
+  },
+  {
+    number: '03',
+    title: 'Learn.',
+    body: 'Attend class, study, hustle, finish a shift or help a relative find a ward.',
+  },
+  {
+    number: '04',
+    title: 'Repeat.',
+    body: 'Bank XP, streaks, badges and leaderboard spots for accurate, safe decisions.',
+  },
 ];
 
 export default function LandingPage() {
   const user = useAuthStore((state) => state.user);
   const navigate = useNavigate();
+  const [paused, setPaused] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [stats, setStats] = useState({ questions: 100, scenarios: 12, locations: 39, characters: 50 });
 
   useEffect(() => {
@@ -49,157 +112,256 @@ export default function LandingPage() {
       .catch(() => undefined);
   }, []);
 
+  const playTarget = user ? '/play' : '/login?mode=signup';
+  const play = () => navigate(playTarget);
+  const closeMenu = () => setMenuOpen(false);
+
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white text-ink">
-      <SafetyBar />
-      <header className="sticky top-[33px] z-40 px-3 pt-3 sm:px-5">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-[28px] border border-ink/10 bg-white/95 px-3 py-2.5 shadow-[0_20px_60px_rgba(0,0,0,.28)] backdrop-blur-xl sm:px-4">
-          <Link to="/" aria-label="CMUL Life home">
-            <Logo />
-          </Link>
-          <nav className="hidden items-center gap-1 text-xs font-semibold lg:flex">
-            <a href="#modes" className="rounded-full px-3 py-2 text-ink/65 hover:bg-[#F3F7F2] hover:text-ink">Play modes</a>
-            <a href="#how" className="rounded-full px-3 py-2 text-ink/65 hover:bg-[#F3F7F2] hover:text-ink">How it works</a>
-            <Link to="/medilag" className="rounded-full px-3 py-2 text-ink/65 hover:bg-[#F3F7F2] hover:text-ink">Medilag story</Link>
-            <Link to="/guide" className="rounded-full px-3 py-2 text-ink/65 hover:bg-[#F3F7F2] hover:text-ink">Public guide</Link>
-            <Link to="/privacy" className="rounded-full px-3 py-2 text-ink/65 hover:bg-[#F3F7F2] hover:text-ink">Privacy</Link>
-          </nav>
-          {user ? (
-            <Button size="sm" variant="lilac" onClick={() => navigate('/play')} iconRight={<ArrowRight className="h-3.5 w-3.5" />}>
-              Back to campus
-            </Button>
-          ) : (
-            <div className="flex items-center gap-2">
-              <Link to="/login" className="hidden rounded-full px-3 py-2 text-xs font-semibold text-ink/65 hover:text-ink sm:block">
-                Log in
-              </Link>
-              <Button size="sm" variant="lilac" onClick={() => navigate('/login?mode=signup')} iconRight={<ArrowRight className="h-3.5 w-3.5" />}>
-                Sign up free
-              </Button>
-            </div>
-          )}
+    <div className="landing-root min-h-screen overflow-x-hidden">
+      <div className="bg-[#F5D35C] text-[#071711]" role="note" aria-label="Safety disclaimer">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-center gap-2 px-3 py-2 text-center font-mono text-[8px] font-semibold uppercase leading-tight tracking-[0.14em] sm:text-[10px]">
+          <span className="font-bold">Educational only.</span>
+          <span>Not medical advice. Game Naira is fictional and cannot be withdrawn.</span>
         </div>
+      </div>
+
+      <header className="relative z-40 border-b border-[#F7F1DF]/10 bg-[#071711]">
+        <div className="mx-auto flex h-[68px] max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6">
+          <Link to="/" aria-label="CMUL Life home" onClick={closeMenu}>
+            <LandingBrand />
+          </Link>
+
+          <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F7F1DF]/75 transition-colors hover:text-[#D7FF3F]"
+              >
+                {link.label}
+              </a>
+            ))}
+            <Link
+              to="/medilag"
+              className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F7F1DF]/75 transition-colors hover:text-[#D7FF3F]"
+            >
+              Medilag story
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            {user ? (
+              <Link
+                to="/play"
+                className="hidden rounded-full bg-[#D7FF3F] px-5 py-2.5 text-xs font-bold text-[#071711] transition-colors hover:bg-[#F7F1DF] sm:inline-flex"
+              >
+                Back to campus
+              </Link>
+            ) : (
+              <Link
+                to="/login?mode=signup"
+                className="hidden rounded-full bg-[#F7F1DF] px-5 py-2.5 text-xs font-bold text-[#071711] transition-colors hover:bg-[#D7FF3F] sm:inline-flex"
+              >
+                Sign up free
+              </Link>
+            )}
+            <button
+              type="button"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F7F1DF]/20 text-[#F7F1DF] lg:hidden"
+              aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+              aria-expanded={menuOpen}
+              aria-controls="landing-mobile-menu"
+              onClick={() => setMenuOpen((value) => !value)}
+            >
+              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+
+        {menuOpen && (
+          <div id="landing-mobile-menu" className="border-t border-[#F7F1DF]/10 bg-[#071711] px-4 pb-6 pt-2 lg:hidden">
+            <nav className="mx-auto flex max-w-[1320px] flex-col" aria-label="Mobile">
+              {navLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={closeMenu}
+                  className="border-b border-[#F7F1DF]/10 py-4 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F7F1DF]/80"
+                >
+                  {link.label}
+                </a>
+              ))}
+              <Link to="/medilag" onClick={closeMenu} className="border-b border-[#F7F1DF]/10 py-4 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F7F1DF]/80">
+                Medilag story
+              </Link>
+              <Link to={user ? '/play' : '/login?mode=signup'} onClick={closeMenu} className="mt-5 rounded-full bg-[#D7FF3F] px-5 py-3 text-center text-sm font-bold text-[#071711]">
+                {user ? 'Back to campus' : 'Sign up free'}
+              </Link>
+            </nav>
+          </div>
+        )}
       </header>
 
       <main>
-        <section className="relative overflow-hidden px-4 pb-10 pt-12 sm:px-6 sm:pb-16 sm:pt-16">
-          <div className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-transparent blur-3xl" aria-hidden />
-          <div className="pointer-events-none absolute -right-16 top-24 h-80 w-80 rounded-full bg-transparent blur-3xl" aria-hidden />
-          <div className="relative mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1.03fr_.97fr] lg:items-center">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-ink/12 bg-[#F3F7F2] px-3 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-ink/65 backdrop-blur-sm">Unofficial · sample world</span>
-                <span className="rounded-full bg-[#D9B8FF] px-3 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#07151D]">Idi-Araba edition</span>
-              </div>
-              <h1 className="mt-6 max-w-2xl font-display text-5xl font-bold leading-[0.94] tracking-[-0.055em] text-ink sm:text-6xl lg:text-7xl">
-                Med school is hard.
-                <br />
-                Finding the ward
-                <br />
-                <span className="text-[#0B5D43]">shouldn&apos;t be.</span>
-              </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-ink/65 sm:text-lg">
-                A multiplayer life-sim set in a sample CMUL / LUTH world. Survive lectures, dissection, queues,
-                clinics, call duty, exams and the beautiful chaos of Idi-Araba. Learn the route, not just the cheat code.
-              </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Button size="lg" variant="lilac" onClick={() => navigate(user ? '/play' : '/login?mode=signup')} iconRight={<Gamepad2 className="h-5 w-5" />}>
-                  {user ? 'Continue playing' : 'Create your character'}
-                </Button>
-                <Button size="lg" variant="dark" onClick={() => navigate('/guide')} iconRight={<Compass className="h-5 w-5" />}>
-                  Open wayfinding guide
-                </Button>
-              </div>
-              <div className="mt-6 flex flex-wrap items-center gap-2">
-                {pills.map((pill) => (
-                  <span key={pill.label} className="flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3 py-1.5 text-[10px] font-semibold text-ink/70 backdrop-blur-sm">
-                    <pill.icon className="h-3.5 w-3.5 text-[#B8F26B]" /> {pill.label}
-                  </span>
-                ))}
-              </div>
-              <Link to="/medilag" className="mt-6 inline-flex items-center gap-1 text-xs font-bold text-ink/70 underline decoration-white/30 underline-offset-4 hover:text-ink">
-                The real Medilag story, with sources <ChevronRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+        <section className={`landing-hero relative isolate overflow-hidden bg-[#0B1A2A] ${paused ? 'landing-paused' : ''}`}>
+          <HeroScene paused={paused} />
 
-            <div className="relative mx-auto w-full max-w-[620px]">
-              <div className="rounded-[34px] border border-ink/10 bg-white p-3 shadow-[0_30px_90px_rgba(0,0,0,.35)]">
-                <div className="flex items-center justify-between gap-2 px-1.5 pb-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-[#F3F7F2] px-3 py-1.5 text-[10px] font-bold text-ink/70">08:45 AM</span>
-                    <span className="hidden rounded-full bg-[#F3F7F2] px-3 py-1.5 text-[10px] font-bold text-ink/55 sm:inline">CMUL · Idi-Araba</span>
-                  </div>
-                  <span className="flex items-center gap-1.5 rounded-full bg-[#7BDC97] px-3 py-1.5 text-[10px] font-bold text-[#07151D]">
-                    <Wallet className="h-3.5 w-3.5" /> ₲4,500
-                  </span>
-                </div>
-                <div className="overflow-hidden rounded-[24px] border border-ink/10 bg-[#E8DCC2] p-2">
-                  <CampusPoster />
-                </div>
-                <div className="flex items-center justify-between gap-3 px-1.5 pt-3">
-                  <div className="flex items-center gap-2">
-                    <div className="flex -space-x-2">
-                      {['#B8F26B', '#FFD166', '#FF9A78', '#D9B8FF'].map((color) => (
-                        <span key={color} className="h-6 w-6 rounded-full border-2 border-[#0B1E28]" style={{ background: color }} />
-                      ))}
-                    </div>
-                    <span className="text-[10px] text-ink/50">50 characters waiting</span>
-                  </div>
-                  <span className="rounded-full bg-[#D9B8FF] px-3 py-1.5 text-[10px] font-bold text-[#07151D]">Enter campus</span>
-                </div>
+          <div className="relative z-10 mx-auto flex min-h-[760px] max-w-[1320px] flex-col px-4 pb-28 pt-12 sm:px-6 sm:pt-16 lg:min-h-[calc(100svh-104px)] lg:pb-32 lg:pt-20">
+            <div className="mx-auto w-full max-w-[1180px] text-center">
+              <span className="inline-flex rounded-full bg-[#D4B8FF] px-4 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.16em] text-[#071711] sm:text-[9px]">
+                Unofficial sample world · Idi-Araba edition
+              </span>
+              <p className="landing-wordmark mt-7 text-center" aria-label="CMUL Life">
+                <span className="text-[#F7F1DF]">CMUL</span> <span className="text-[#D7FF3F]">LIFE</span>
+              </p>
+              <h1 className="mx-auto mt-6 max-w-[700px] font-display text-[22px] font-medium leading-[1.2] tracking-[-0.025em] text-[#F7F1DF] sm:text-[27px] lg:text-[32px]">
+                <span className="block sm:inline">Med school is hard.</span>{' '}
+                <span className="block sm:inline">
+                  Finding the ward <br className="hidden sm:block" />
+                  shouldn&apos;t be.
+                </span>
+              </h1>
+              <div className="mt-7 flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={play}
+                  className="rounded-full bg-[#D7FF3F] px-7 py-3 text-sm font-bold text-[#071711] transition-transform hover:-translate-y-0.5 hover:bg-[#F7F1DF]"
+                >
+                  Play now
+                </button>
+                <a
+                  href="#how"
+                  className="rounded-full border border-[#F7F1DF]/35 px-7 py-3 text-sm font-semibold text-[#F7F1DF] transition-colors hover:border-[#D7FF3F] hover:text-[#D7FF3F]"
+                >
+                  How it works
+                </a>
               </div>
-              <div className="absolute -bottom-4 -right-2 rotate-2 rounded-2xl border border-ink/12 bg-white px-3 py-2 text-[10px] font-bold text-ink shadow-2xl sm:-right-5">
-                <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-[#B8F26B]" /> Find your way</span>
-              </div>
+              <p className="mt-6 font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-[#F7F1DF]/45 sm:text-[9px]">
+                Low-bandwidth PWA · No real patient data · Fictional Game Naira
+              </p>
+            </div>
+          </div>
+
+          <div className="landing-float absolute right-5 top-[27%] z-20 hidden items-center gap-3 rounded-[22px] border border-[#F7F1DF]/15 bg-[#0A2A22] p-3 shadow-[0_24px_60px_rgba(0,0,0,.3)] xl:flex">
+            <div>
+              <p className="font-display text-xs font-bold text-[#F7F1DF]">Daily run is live!</p>
+              <button
+                type="button"
+                onClick={play}
+                className="mt-2 rounded-full bg-[#F7F1DF] px-3 py-1.5 text-[9px] font-bold uppercase tracking-wide text-[#071711]"
+              >
+                Play now
+              </button>
+            </div>
+            <span className="flex h-[60px] w-[60px] items-center justify-center rounded-full bg-[#D4B8FF]" aria-hidden="true">
+              <svg width="38" height="38" viewBox="0 0 38 38">
+                <circle cx="14" cy="15" r="2.2" fill="#071711" />
+                <circle cx="24" cy="15" r="2.2" fill="#071711" />
+                <path d="M12 23c4 4 10 4 14 0" fill="none" stroke="#071711" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+            </span>
+          </div>
+
+          <div className="absolute inset-x-0 bottom-0 z-20">
+            <div className="mx-auto flex max-w-[1320px] items-center gap-4 px-4 pb-6 sm:px-6">
+              <button
+                type="button"
+                onClick={() => setPaused((value) => !value)}
+                aria-pressed={paused}
+                aria-label={paused ? 'Resume hero animation' : 'Pause hero animation'}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F7F1DF] text-[8px] font-bold uppercase tracking-[0.08em] text-[#071711] transition-colors hover:bg-[#D7FF3F]"
+              >
+                {paused ? 'Play' : 'Pause'}
+              </button>
+              <a href="#stats" className="group flex min-w-0 flex-1 items-center gap-3">
+                <span className="shrink-0 font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-[#F7F1DF]/70">Scroll to explore</span>
+                <span className="relative h-[3px] flex-1 overflow-hidden bg-[#F7F1DF]/20">
+                  <span className="block h-full w-2/5 bg-[#F7F1DF]" />
+                </span>
+              </a>
             </div>
           </div>
         </section>
 
-        <section className="px-4 pb-10 sm:px-6">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-2 sm:grid-cols-4">
+        <section id="stats" className="border-y border-[#F7F1DF]/10 bg-[#061A14]">
+          <div className="mx-auto grid max-w-[1320px] grid-cols-2 sm:grid-cols-4">
             {[
-              { value: stats.questions, label: 'sample questions' },
-              { value: stats.scenarios, label: 'scenarios & stations' },
-              { value: stats.characters, label: 'fictional characters' },
-              { value: stats.locations, label: 'map zones' },
-            ].map((stat) => (
-              <div key={stat.label} className="rounded-[22px] border border-ink/10 bg-white p-4 backdrop-blur-sm">
-                <p className="font-display text-3xl font-bold text-[#B8F26B]">{stat.value}</p>
-                <p className="mt-1 text-[10px] font-semibold text-ink/55">{stat.label}</p>
+              { value: stats.questions, label: 'Sample questions' },
+              { value: stats.scenarios, label: 'Scenarios and stations' },
+              { value: stats.characters, label: 'Fictional characters' },
+              { value: stats.locations, label: 'Map zones' },
+            ].map((stat, index) => (
+              <div
+                key={stat.label}
+                className={`border-[#F7F1DF]/10 px-5 py-7 sm:border-r sm:px-7 sm:py-9 ${index === 3 ? 'sm:border-r-0' : ''} ${index < 2 ? 'border-b sm:border-b-0' : ''}`}
+              >
+                <p className="font-display text-5xl font-bold leading-none tracking-[-0.04em] text-[#D7FF3F] sm:text-6xl">{stat.value}</p>
+                <p className="mt-3 font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-[#F7F1DF]/55 sm:text-[9px]">{stat.label}</p>
               </div>
             ))}
           </div>
+
+          <div className="landing-ticker overflow-hidden border-t border-[#071711]/15 bg-[#D7FF3F] py-2.5">
+            <div className="landing-ticker-track flex w-max">
+              {[0, 1].map((copy) => (
+                <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center gap-7 pr-7">
+                  {tickerItems.map((item) => (
+                    <span key={`${copy}-${item}`} className="whitespace-nowrap font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#071711]">
+                      {item} <span className="mx-1 opacity-40">·</span>
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
-        <section className="px-4 pb-8 sm:px-6" id="modes">
-          <div className="mx-auto max-w-6xl">
-            <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-              <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E6F1FF]/70">Your life, your route</p>
-                <h2 className="h2 mt-1 text-ink">Four ways into the same world.</h2>
-              </div>
-              <p className="max-w-md text-sm leading-relaxed text-ink/65">
-                One shared campus. Different pressures. Every mode teaches real-world wayfinding concepts through
-                fictional scenarios and sample navigation data.
-              </p>
+        <section id="how" className="bg-[#071B16] px-4 py-16 text-[#F7F1DF] sm:px-6 lg:py-24">
+          <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[300px_1fr] lg:items-center lg:gap-20">
+            <div className="flex justify-center lg:justify-start">
+              <NeedsPreview />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {modeCards.map((card) => (
-                <Link
-                  key={card.mode}
-                  to={user ? '/play' : '/login?mode=signup'}
-                  className="group relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-[28px] border border-ink/10 bg-white p-5 text-ink shadow-[0_20px_50px_rgba(0,0,0,.2)] transition-transform hover:-translate-y-1 hover:border-ink/12"
-                >
-                  <div className="flex items-start justify-between">
-                    <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${card.tone}`}>
-                      <card.icon className="h-6 w-6" strokeWidth={1.8} />
+            <div>
+              <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.22em] text-[#D7FF3F]">Inside the game</p>
+              <h2 className="mt-3 max-w-[560px] font-display text-4xl font-bold leading-[0.95] tracking-[-0.045em] sm:text-5xl lg:text-6xl">
+                Every minute costs something.
+              </h2>
+              <p className="mt-5 max-w-[560px] text-sm leading-relaxed text-[#F7F1DF]/60 sm:text-base">
+                Hunger drops while you queue. Energy drops on call. Pick what to do next and the clock keeps moving.
+              </p>
+              <ul className="mt-8 max-w-[640px] border-t border-[#F7F1DF]/10">
+                {[
+                  ['Reach the OPD', 'Active'],
+                  ['Pay at records', 'Next'],
+                  ['Collect drugs from the pharmacy', 'Next'],
+                ].map(([label, badge]) => (
+                  <li key={label} className="flex items-center justify-between gap-4 border-b border-[#F7F1DF]/10 py-4">
+                    <span className="text-sm font-semibold text-[#F7F1DF] sm:text-[15px]">{label}</span>
+                    <span className={`shrink-0 rounded-full px-3 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.12em] ${badge === 'Active' ? 'bg-[#D7FF3F] text-[#071711]' : 'border border-[#F7F1DF]/20 text-[#F7F1DF]/55'}`}>
+                      {badge}
                     </span>
-                    <ChevronRight className="h-4 w-4 text-ink/30 transition-transform group-hover:translate-x-1 group-hover:text-[#B8F26B]" />
-                  </div>
-                  <div className="mt-7">
-                    <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.15em] text-ink/45">{card.tag}</p>
-                    <h3 className="mt-1 font-display text-xl font-bold leading-none text-ink">{MODE_LABEL[card.mode]}</h3>
-                    <p className="mt-2 text-xs leading-relaxed text-ink/50">{MODE_BLURB[card.mode]}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="modes" className="bg-[#071B16] px-4 pb-16 pt-6 text-[#F7F1DF] sm:px-6 lg:pb-24">
+          <div className="mx-auto max-w-[1200px]">
+            <h2 className="font-display text-4xl font-bold leading-none tracking-[-0.045em] sm:text-5xl">Pick your run.</h2>
+            <p className="mt-3 text-sm text-[#F7F1DF]/55 sm:text-base">One shared campus. Four ways to feel its pressure.</p>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {runs.map((run) => (
+                <Link
+                  key={run.title}
+                  to={playTarget}
+                  className={`group flex min-h-[285px] flex-col justify-between rounded-[26px] p-6 text-[#071711] transition-transform hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F7F1DF] ${run.tone}`}
+                >
+                  <span className="font-mono text-[8px] font-bold uppercase tracking-[0.14em] opacity-65">{run.tag}</span>
+                  <div>
+                    <h3 className="max-w-[220px] font-display text-[30px] font-bold leading-[0.94] tracking-[-0.04em]">{run.title}</h3>
+                    <p className="mt-3 text-[13px] leading-relaxed opacity-75">{run.body}</p>
                   </div>
                 </Link>
               ))}
@@ -207,34 +369,24 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="px-4 pb-12 sm:px-6" id="how">
-          <div className="mx-auto max-w-6xl rounded-[36px] border border-ink/10 bg-white p-5 shadow-[0_30px_90px_rgba(0,0,0,.24)] sm:p-9">
-            <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
-              <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B8F26B]">Not a textbook. A route.</p>
-                <h2 className="h2 mt-2 text-ink">Learn the system by living it.</h2>
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/55">
-                  Every journey is scored on time, Game Naira spent, wrong turns and correct steps. Every navigation
-                  guide carries a verify flag. The game rewards asking, checking and escalating — not guessing.
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <span className="flex items-center gap-1.5 rounded-full bg-white/6 px-3 py-1.5 text-[10px] font-semibold text-ink/55"><Sparkles className="h-3.5 w-3.5 text-[#B8F26B]" /> Real wayfinding logic</span>
-                  <span className="flex items-center gap-1.5 rounded-full bg-white/6 px-3 py-1.5 text-[10px] font-semibold text-ink/55"><Users className="h-3.5 w-3.5 text-[#D9B8FF]" /> 50 fictional lives</span>
-                </div>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {[
-                  { icon: MapPin, title: 'Navigate, don’t guess', body: 'Walk a cutaway life-sim map, step inside the OPD, set a waypoint, read signs and confirm the right service point.', tone: 'bg-[#B8F26B] text-[#07151D]' },
-                  { icon: BookOpen, title: 'Study with pressure', body: 'Timetable check-ins, lecture sprints, spaced repetition, OSCE ordering and timed mock exams.', tone: 'bg-[#FFD166] text-[#07151D]' },
-                  { icon: Users, title: 'Play the crowd', body: 'Meet 50 fictional staff, patients, students and relatives, see other players, chat with a filter and join study groups.', tone: 'bg-[#FF9A78] text-[#07151D]' },
-                  { icon: ShieldCheck, title: 'Safety is a mechanic', body: 'Triage priority, privacy, consent, SBAR handover and “ask staff” are rewarded, not bypassed.', tone: 'bg-[#D9B8FF] text-[#07151D]' },
-                ].map((feature) => (
-                  <div key={feature.title} className="rounded-[24px] border border-ink/10 bg-[#F8FBF6] p-4">
-                    <span className={`flex h-10 w-10 items-center justify-center rounded-2xl ${feature.tone}`}>
-                      <feature.icon className="h-5 w-5" />
-                    </span>
-                    <h3 className="mt-4 font-display text-base font-bold text-ink">{feature.title}</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-ink/50">{feature.body}</p>
+        <section id="learn" className="bg-[#F7F2E4] px-4 py-16 text-[#071711] sm:px-6 lg:py-24">
+          <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[.95fr_1.05fr] lg:items-center lg:gap-16">
+            <div className="mx-auto w-full max-w-[500px] overflow-hidden">
+              <RouteIllustration />
+            </div>
+            <div>
+              <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.22em] text-[#071711]/55">Four ways in</p>
+              <h2 className="mt-3 max-w-[560px] font-display text-4xl font-bold leading-[0.95] tracking-[-0.045em] sm:text-5xl lg:text-6xl">
+                Learn the system by living it.
+              </h2>
+              <div className="mt-7 border-b border-[#071711]/10">
+                {learnItems.map((item) => (
+                  <div key={item.number} className="flex gap-4 border-t border-[#071711]/10 py-4">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#C8F64A] font-mono text-[8px] font-bold text-[#071711]">{item.number}</span>
+                    <div>
+                      <h3 className="font-display text-base font-bold tracking-[-0.025em]">{item.title}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[#071711]/65 sm:text-[13px]">{item.body}</p>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -242,72 +394,65 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="px-4 pb-12 sm:px-6">
-          <div className="mx-auto grid max-w-6xl gap-3 lg:grid-cols-[1.2fr_.8fr]">
-            <div className="rounded-[30px] border border-ink/10 bg-white p-6 sm:p-8">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B8F26B]">The daily loop</p>
-              <h2 className="h2 mt-1 text-ink">Wake. Move. Learn. Repeat.</h2>
-              <ol className="mt-6 space-y-4">
-                {[
-                  ['01', 'Check the clock & needs', 'Hunger, energy, hygiene, bladder, fun and social all move. Rest and food are strategy.'],
-                  ['02', 'Walk the dollhouse map', 'Tap a building or use WASD/arrows. Hospital rooms open into cutaway wards, queues and waiting areas; your waypoint draws a route around walkable ground.'],
-                  ['03', 'Handle the day', 'Attend class, study, hustle, complete a journey, run a shift or help a relative find a ward.'],
-                  ['04', 'Bank the lesson', 'XP, mastery, streaks, badges and leaderboards reward accurate, safe decisions.'],
-                ].map(([num, title, body]) => (
-                  <li key={num} className="flex gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#B8F26B] font-mono text-[10px] font-bold text-[#07151D]">{num}</span>
-                    <div>
-                      <p className="text-sm font-bold text-ink">{title}</p>
-                      <p className="text-xs leading-relaxed text-ink/50">{body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <div className="rounded-[30px] border border-ink/10 bg-white p-6 sm:p-8">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D9B8FF]">Sample access</p>
-              <h2 className="h2 mt-1 text-ink">Kick the tyres.</h2>
-              <p className="mt-2 text-sm text-ink/50">Seeded demo player account for local evaluation:</p>
-              <div className="mt-4 space-y-2 font-mono text-[11px]">
-                <div className="flex items-center justify-between gap-2 rounded-2xl border border-ink/10 bg-[#F8FBF6] px-3 py-2">
-                  <span className="text-ink/40">email</span>
-                  <span className="truncate font-semibold text-ink">student@cmul.life</span>
+        <section className="bg-[#071711] px-4 py-16 text-[#F7F1DF] sm:px-6 lg:py-24">
+          <div className="mx-auto max-w-[1200px]">
+            <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.22em] text-[#D7FF3F]">The daily loop</p>
+            <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+              {dailySteps.map((step) => (
+                <div key={step.number}>
+                  <p className="font-display text-[64px] font-bold leading-none tracking-[-0.06em] text-[#D7FF3F] sm:text-[74px]">{step.number}</p>
+                  <h3 className="mt-3 font-display text-2xl font-bold tracking-[-0.035em]">{step.title}</h3>
+                  <p className="mt-2 max-w-[230px] text-xs leading-relaxed text-[#F7F1DF]/55 sm:text-[13px]">{step.body}</p>
                 </div>
-                <div className="flex items-center justify-between gap-2 rounded-2xl border border-ink/10 bg-[#F8FBF6] px-3 py-2">
-                  <span className="text-ink/40">password</span>
-                  <span className="font-semibold text-ink">CampusLife2026!</span>
-                </div>
-              </div>
-              <p className="mt-3 text-[10px] leading-relaxed text-ink/40">
-                Demo accounts are created only when <code>SEED_DEMO_PLAYERS=true</code>. Disable them before a public
-                deployment. Staff demo credentials are in the README.
-              </p>
-              <Button variant="lilac" className="mt-4 w-full" onClick={() => navigate('/login')} iconRight={<ArrowRight className="h-4 w-4" />}>
-                Open demo login
-              </Button>
+              ))}
             </div>
           </div>
         </section>
 
-        <section className="px-4 pb-10 sm:px-6">
-          <div className="mx-auto max-w-5xl rounded-[30px] border border-ink/10 bg-white p-5 sm:p-6">
-            <DisclaimerCard />
-            <div className="mt-5 flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
-              <div className="flex items-center gap-3">
-                <LogoMark size={40} />
-                <div>
-                  <p className="font-display text-sm font-bold text-ink">An unofficial educational project</p>
-                  <p className="text-[11px] text-ink/45">Built for learning, not endorsement. All content is editable sample data.</p>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Link to="/medilag" className="rounded-full border border-ink/10 px-3 py-1.5 text-[10px] font-semibold text-ink/65 hover:bg-[#F3F7F2]">Medilag story</Link>
-                <Link to="/privacy" className="rounded-full border border-ink/10 px-3 py-1.5 text-[10px] font-semibold text-ink/65 hover:bg-[#F3F7F2]">Privacy</Link>
-                <Link to="/terms" className="rounded-full border border-ink/10 px-3 py-1.5 text-[10px] font-semibold text-ink/65 hover:bg-[#F3F7F2]">Terms</Link>
-              </div>
+        <section id="demo" className="bg-[#071B16] px-4 pb-16 sm:px-6">
+          <div className="mx-auto grid max-w-[1200px] gap-9 rounded-[32px] bg-[#D4B8FF] p-7 text-[#071711] sm:p-10 lg:grid-cols-[.9fr_1.1fr] lg:items-center lg:gap-14 lg:p-12">
+            <div>
+              <h2 className="font-display text-4xl font-bold leading-none tracking-[-0.05em] sm:text-5xl">Kick the tyres.</h2>
+              <p className="mt-4 max-w-[390px] text-sm leading-relaxed text-[#071711]/70 sm:text-[15px]">
+                Seeded demo account for local evaluation. Disable it before any public deployment.
+              </p>
+            </div>
+            <div className="rounded-[24px] bg-[#071711] p-5 text-[#F7F1DF] sm:p-7">
+              <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.18em] text-[#F7F1DF]/50">Email</p>
+              <p className="mt-1 font-mono text-[13px] font-medium text-[#F7F1DF] sm:text-sm">student@cmul.life</p>
+              <p className="mt-4 font-mono text-[8px] font-semibold uppercase tracking-[0.18em] text-[#F7F1DF]/50">Password</p>
+              <p className="mt-1 font-mono text-[13px] font-medium text-[#F7F1DF] sm:text-sm">CampusLife2026!</p>
+              <button
+                type="button"
+                onClick={() => navigate('/login')}
+                className="mt-5 rounded-full bg-[#D7FF3F] px-5 py-2.5 text-xs font-bold text-[#071711] transition-colors hover:bg-[#F7F1DF]"
+              >
+                Open demo login
+              </button>
             </div>
           </div>
         </section>
+
+        <section className="bg-[#071B16] px-4 pb-10 sm:px-6">
+          <div className="mx-auto max-w-[1200px] rounded-[9px] border border-[#E5C451] p-6 text-[#F7F1DF]">
+            <p className="font-mono text-[8px] font-bold uppercase tracking-[0.18em] text-[#E5C451]">Unofficial educational project</p>
+            <p className="mt-3 max-w-[880px] text-xs leading-relaxed text-[#F7F1DF]/75 sm:text-[13px]">
+              CMUL Life is not endorsed by CMUL or LUTH. Map routes, fees, timetables, cases and procedures are editable sample data. Verify everything with official sources. No real patient data. In an emergency, go to the nearest emergency unit.
+            </p>
+          </div>
+        </section>
+
+        <footer className="bg-[#071B16] px-4 pb-12 sm:px-6">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-4 border-t border-[#F7F1DF]/10 pt-6 font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-[#F7F1DF]/45 sm:flex-row sm:items-center sm:justify-between">
+            <p>An unofficial educational project. Built for learning, not endorsement.</p>
+            <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Footer">
+              <Link to="/medilag" className="hover:text-[#D7FF3F]">Medilag story</Link>
+              <Link to="/guide" className="hover:text-[#D7FF3F]">Public guide</Link>
+              <Link to="/privacy" className="hover:text-[#D7FF3F]">Privacy</Link>
+              <Link to="/terms" className="hover:text-[#D7FF3F]">Terms</Link>
+            </nav>
+          </div>
+        </footer>
       </main>
     </div>
   );

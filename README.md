@@ -8,6 +8,8 @@ The API lives in a separate repository: [markeyz-code/cmul-life-api](https://git
 
 ![CMUL Life landing](docs/screenshots/landing.png)
 
+![Full landing page](docs/screenshots/landing-full.png)
+
 ![Sample houses](docs/screenshots/houses.png)
 
 ## Deploy on Railway
@@ -70,7 +72,8 @@ Open `http://localhost:8080`.
 
 - Four playable modes: Student, Patient, Visitor/Caregiver and Practitioner.
 - Custom Canvas 2D campus map with A* wayfinding, cutaway hospital rooms, ambient cast, zoom, minimap and mobile tap-to-move.
-- **White page/card surfaces**, rounded cards, pill navigation, lime/lilac accents and soft shadows.
+- Dark editorial landing redesign with a yellow safety strip, oversized CMUL LIFE wordmark, original skyline, lime stats strip, color-coded run cards, cream learning section and lavender demo panel.
+- **White page/card surfaces** across the authenticated app, rounded cards, pill navigation, lime/lilac accents and soft shadows.
 - Detailed original house exteriors — roofs, windows, doors, porches, balconies, water tanks, generators, fences, gates and compounds — for five residential zones.
 - Student desk, quizzes, exams, attendance, postings, clerkship, OSCE, journeys, shifts, social, leaderboard, quests and achievements.
 - Optional local-only portrait crop: images are resized in the browser, stored in `localStorage` and never uploaded.

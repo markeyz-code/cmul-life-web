@@ -4,7 +4,7 @@
 
 Unless otherwise stated, the source code, UI copy, map layout, Canvas illustrations, avatar rendering, logo and PWA icons in this repository are original work created for CMUL Life and released under the repository's MIT licence.
 
-No code, names, art, map layout or other assets were copied from *Lagos Life* or any other game. The campus/hospital layout is an original, explicitly illustrative sample. The rounded white-surface/pill-navigation visual direction is inspired by contemporary Nigerian browser life-sims, including the referenced Lagos Life/Vatar experience; CMUL Life remains unaffiliated and uses its own branding, copy, map, characters and code.
+No code, names, art, map layout or other assets were copied from *Lagos Life* or any other game. The campus/hospital layout is an original, explicitly illustrative sample. The authenticated app uses a rounded white-surface/pill-navigation direction inspired by contemporary Nigerian browser life-sims, including the referenced Lagos Life/Vatar experience. The public landing page follows the user-supplied *Landing page* PDF reference as a brief; the implementation, skyline illustration, typography choices and code are original. CMUL Life remains unaffiliated and uses its own branding, copy, map, characters and code.
 
 ## Fonts
 
