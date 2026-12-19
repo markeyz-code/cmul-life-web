@@ -16,6 +16,24 @@ The API lives in a separate repository: [markeyz-code/cmul-life-api](https://git
 
 ![Sample houses](docs/screenshots/houses.png)
 
+## Nuxt landing app
+
+`landing/` is a separate Nuxt 3 landing page and playable map demo. It does not replace the React app in `apps/web`. It is intended to run as its own Railway service.
+
+It has no image or audio files. Art is inline SVG, sound uses the Web Audio API, and the PWA shell is generated from the Nuxt app.
+
+```bash
+cd landing
+pnpm install
+pnpm dev
+```
+
+Open `http://localhost:3210`.
+
+The Nuxt app's README covers the editable sample data, the gameplay rules, disabling the demo account and the later phases. Its demo login and sign-up links point back at the existing app. Set `NUXT_PUBLIC_APP_URL` to change that destination.
+
+To deploy it, create a second Railway service from this repo and set its root directory to `landing`. Use `landing/Dockerfile` and the existing `landing/railway.json`. Do not point the existing React web service at `landing`.
+
 ## Deploy on Railway
 
 This repo is configured for **Railway** with `railway.json`, a `Dockerfile` (Nginx + Vite build) and runtime API URL injection.

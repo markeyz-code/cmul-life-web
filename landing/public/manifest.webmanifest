@@ -1,0 +1,31 @@
+{
+  "name": "CMUL Life",
+  "short_name": "CMUL Life",
+  "description": "Playable navigation demo for CMUL and LUTH. Unofficial educational sample.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0E1F1A",
+  "theme_color": "#0E1F1A",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27104%27%20fill%3D%27%230E1F1A%27%2F%3E%3Cpath%20d%3D%27M256%2062l45%20139%20139%2045-139%2045-45%20139-45-139-139-45%20139-45z%27%20fill%3D%27%23C6F24E%27%20stroke%3D%27%230A1A15%27%20stroke-width%3D%2718%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27246%27%20r%3D%2736%27%20fill%3D%27%230E1F1A%27%2F%3E%3C%2Fsvg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27104%27%20fill%3D%27%230E1F1A%27%2F%3E%3Cpath%20d%3D%27M256%2062l45%20139%20139%2045-139%2045-45%20139-45-139-139-45%20139-45z%27%20fill%3D%27%23C6F24E%27%20stroke%3D%27%230A1A15%27%20stroke-width%3D%2718%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27246%27%20r%3D%2736%27%20fill%3D%27%230E1F1A%27%2F%3E%3C%2Fsvg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27104%27%20fill%3D%27%230E1F1A%27%2F%3E%3Cpath%20d%3D%27M256%2062l45%20139%20139%2045-139%2045-45%20139-45-139-139-45%20139-45z%27%20fill%3D%27%23C6F24E%27%20stroke%3D%27%230A1A15%27%20stroke-width%3D%2718%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27246%27%20r%3D%2736%27%20fill%3D%27%230E1F1A%27%2F%3E%3C%2Fsvg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
