@@ -19,6 +19,22 @@ test.describe('CMUL Life core flows', () => {
     await expect(page.getByRole('heading', { name: /Privacy, without the haze/i })).toBeVisible();
   });
 
+  test('landing scroll stacks cards and runs the quest HUD', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('/');
+    await page.locator('#how').evaluate((element) => element.scrollIntoView({ behavior: 'instant', block: 'start' }));
+    await page.waitForTimeout(300);
+    await page.mouse.wheel(0, 90);
+    await page.waitForTimeout(500);
+    const howTop = await page.locator('#how').evaluate((element) => Math.round(element.getBoundingClientRect().top));
+    expect(howTop).toBeGreaterThanOrEqual(70);
+    expect(howTop).toBeLessThanOrEqual(80);
+    await expect(page.locator('.landing-quest')).toBeVisible();
+    await expect(page.locator('.landing-quest')).toContainText('Inside the game');
+    await page.getByRole('button', { name: /go to next landing zone/i }).click();
+    await expect(page.locator('.landing-quest')).toContainText('Pick your run');
+  });
+
   test('auth split screen keeps the side panel fixed while the form scrolls', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 700 });
     await page.goto('/login?mode=signup');

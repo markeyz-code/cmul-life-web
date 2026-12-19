@@ -21,8 +21,8 @@ pnpm build
 | API unit tests | 3 passed |
 | Web unit tests | 6 passed |
 | API e2e (Jest + Supertest) | 13 passed |
-| Browser e2e (Playwright) | 12 passed |
-| Total automated checks | 39 (14 unit, 25 e2e) |
+| Browser e2e (Playwright) | 13 passed |
+| Total automated checks | 40 (14 unit, 26 e2e) |
 | Production build + PWA service worker | passed |
 | Docker API image | built and started |
 | Docker web image (nginx/PWA) | built and served |
@@ -52,7 +52,7 @@ Landing/guide/privacy/Medilag; auth split-screen fixed-side-panel scrolling; stu
 - Printable route layout under print emulation: app chrome hidden, article visible, safety footer retained.
 - Original screenshots captured from the running app in `docs/screenshots/`.
 - Auth split-screen: left panel stays fixed while the right form scrolls in its own column (1440×700 assertion plus manual check).
-- New dark landing redesign (from the supplied *Landing page* reference) visually checked at desktop and 390×844 mobile; authenticated app white surfaces, login, map, hospital, student, guide, Medilag, settings and detailed house facades re-checked.
+- New dark landing redesign (from the supplied *Landing page* reference) visually checked at desktop and 390×844 mobile; sticky stacked cards, reveal choreography, pointer-tilt run cards, hero parallax and the Landing Quest HUD inspected; authenticated app white surfaces, login, map, hospital, student, guide, Medilag, settings and detailed house facades re-checked.
 - Sourced Medilag page checked for source links, distinction between real history and fictional vignettes.
 - Local portrait cropper checked: file selection, crop sliders, local storage write, image display; no network upload.
 - Hospital cutaway render, patient OPD start point and walk-in pathfinding inspected at desktop and 390×844 mobile sizes.

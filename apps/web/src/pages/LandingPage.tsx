@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { ArrowRight, Menu, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuthStore } from '../store/auth';
 import { LandingBrand } from '../components/landing/LandingBrand';
@@ -98,12 +98,53 @@ const dailySteps = [
   },
 ];
 
+function documentTop(element: HTMLElement): number {
+  let top = 0;
+  let node: HTMLElement | null = element;
+  while (node) {
+    top += node.offsetTop;
+    node = node.offsetParent instanceof HTMLElement ? node.offsetParent : null;
+  }
+  return top;
+}
+
+function TiltLink({
+  to,
+  className,
+  children,
+}: {
+  to: string;
+  className: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const handleMove = (event: ReactPointerEvent<HTMLAnchorElement>) => {
+    if (event.pointerType !== 'mouse') return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const element = ref.current;
+    if (!element) return;
+    const rect = element.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    element.style.transform = `perspective(900px) rotateX(${(-y * 3).toFixed(2)}deg) rotateY(${(x * 3).toFixed(2)}deg) translateY(-4px)`;
+  };
+  const handleLeave = () => {
+    if (ref.current) ref.current.style.transform = '';
+  };
+  return (
+    <Link ref={ref} to={to} className={className} onPointerMove={handleMove} onPointerLeave={handleLeave}>
+      {children}
+    </Link>
+  );
+}
+
 export default function LandingPage() {
   const user = useAuthStore((state) => state.user);
   const navigate = useNavigate();
   const [paused, setPaused] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [stats, setStats] = useState({ questions: 100, scenarios: 12, locations: 39, characters: 50 });
+  const [quest, setQuest] = useState({ step: 0, label: '' });
 
   useEffect(() => {
     api
@@ -112,12 +153,89 @@ export default function LandingPage() {
       .catch(() => undefined);
   }, []);
 
+  // Scroll-linked hero progress and the landing quest HUD.
+  useEffect(() => {
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-landing-step]'));
+    const reduce = () =>
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+      document.body.classList.contains('reduce-motion');
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const hero = document.querySelector<HTMLElement>('.landing-hero');
+      const bar = document.querySelector<HTMLElement>('.landing-scroll-progress');
+      const heroProgress = hero ? Math.min(1, Math.max(0, window.scrollY / Math.max(1, hero.offsetHeight))) : 1;
+      hero?.style.setProperty('--landing-scroll', heroProgress.toFixed(3));
+      if (bar) bar.style.width = `${Math.max(6, Math.round(heroProgress * 100))}%`;
+      const marker = window.scrollY + 140;
+      let next = { step: 0, label: '' };
+      panels.forEach((panel) => {
+        const rect = panel.getBoundingClientRect();
+        if (rect.top + window.scrollY <= marker) {
+          next = { step: Number(panel.dataset.landingStep), label: panel.dataset.landingLabel ?? '' };
+        }
+      });
+      setQuest((previous) => (previous.step === next.step && previous.label === next.label ? previous : next));
+      // Also reveal anything the viewport skipped, e.g. after a quick anchor jump.
+      document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-visible)').forEach((node) => {
+        if (node.getBoundingClientRect().top < window.innerHeight * 0.96) node.classList.add('is-visible');
+      });
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  // Reveal content as it enters the viewport. Reduced-motion users get everything immediately.
+  useEffect(() => {
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+    const reduce =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+      document.body.classList.contains('reduce-motion');
+    if (reduce || !('IntersectionObserver' in window)) {
+      nodes.forEach((node) => node.classList.add('is-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+    );
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollToStep = (step: number) => {
+    const target = document.querySelector<HTMLElement>(`[data-landing-step="${step}"]`);
+    if (!target) return;
+    const reduce =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+      document.body.classList.contains('reduce-motion');
+    const stickyOffset = Number.parseFloat(window.getComputedStyle(target).top) || 0;
+    window.scrollTo({ top: Math.max(0, documentTop(target) - stickyOffset), behavior: reduce ? 'auto' : 'smooth' });
+  };
+
+
   const playTarget = user ? '/play' : '/login?mode=signup';
   const play = () => navigate(playTarget);
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <div className="landing-root min-h-screen overflow-x-hidden">
+    <div className="landing-root min-h-screen overflow-x-clip">
       <div className="bg-[#F5D35C] text-[#071711]" role="note" aria-label="Safety disclaimer">
         <div className="mx-auto flex max-w-[1440px] items-center justify-center gap-2 px-3 py-2 text-center font-mono text-[8px] font-semibold uppercase leading-tight tracking-[0.14em] sm:text-[10px]">
           <span className="font-bold">Educational only.</span>
@@ -276,7 +394,7 @@ export default function LandingPage() {
               <a href="#stats" className="group flex min-w-0 flex-1 items-center gap-3">
                 <span className="shrink-0 font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-[#F7F1DF]/70">Scroll to explore</span>
                 <span className="relative h-[3px] flex-1 overflow-hidden bg-[#F7F1DF]/20">
-                  <span className="block h-full w-2/5 bg-[#F7F1DF]" />
+                  <span className="landing-scroll-progress block h-full w-[8%] bg-[#F7F1DF]" />
                 </span>
               </a>
             </div>
@@ -293,6 +411,8 @@ export default function LandingPage() {
             ].map((stat, index) => (
               <div
                 key={stat.label}
+                data-reveal
+                style={{ transitionDelay: `${index * 80}ms` }}
                 className={`border-[#F7F1DF]/10 px-5 py-7 sm:border-r sm:px-7 sm:py-9 ${index === 3 ? 'sm:border-r-0' : ''} ${index < 2 ? 'border-b sm:border-b-0' : ''}`}
               >
                 <p className="font-display text-5xl font-bold leading-none tracking-[-0.04em] text-[#D7FF3F] sm:text-6xl">{stat.value}</p>
@@ -316,12 +436,15 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="how" className="bg-[#071B16] px-4 py-16 text-[#F7F1DF] sm:px-6 lg:py-24">
+        <div className="landing-stack">
+        <section id="how" className="landing-stack-panel bg-[#071B16] px-4 py-16 text-[#F7F1DF] sm:px-6 lg:py-24" data-landing-step="1" data-landing-label="Inside the game" style={{ '--stack-index': 0 } as CSSProperties}>
           <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[300px_1fr] lg:items-center lg:gap-20">
-            <div className="flex justify-center lg:justify-start">
-              <NeedsPreview />
+            <div className="flex justify-center lg:justify-start" data-reveal="left">
+              <div className="landing-float">
+                <NeedsPreview />
+              </div>
             </div>
-            <div>
+            <div data-reveal>
               <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.22em] text-[#D7FF3F]">Inside the game</p>
               <h2 className="mt-3 max-w-[560px] font-display text-4xl font-bold leading-[0.95] tracking-[-0.045em] sm:text-5xl lg:text-6xl">
                 Every minute costs something.
@@ -334,8 +457,8 @@ export default function LandingPage() {
                   ['Reach the OPD', 'Active'],
                   ['Pay at records', 'Next'],
                   ['Collect drugs from the pharmacy', 'Next'],
-                ].map(([label, badge]) => (
-                  <li key={label} className="flex items-center justify-between gap-4 border-b border-[#F7F1DF]/10 py-4">
+                ].map(([label, badge], index) => (
+                  <li key={label} data-reveal style={{ transitionDelay: `${index * 80}ms` }} className="flex items-center justify-between gap-4 border-b border-[#F7F1DF]/10 py-4">
                     <span className="text-sm font-semibold text-[#F7F1DF] sm:text-[15px]">{label}</span>
                     <span className={`shrink-0 rounded-full px-3 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.12em] ${badge === 'Active' ? 'bg-[#D7FF3F] text-[#071711]' : 'border border-[#F7F1DF]/20 text-[#F7F1DF]/55'}`}>
                       {badge}
@@ -347,41 +470,42 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="modes" className="bg-[#071B16] px-4 pb-16 pt-6 text-[#F7F1DF] sm:px-6 lg:pb-24">
+        <section id="modes" className="landing-stack-panel bg-[#071B16] px-4 pb-16 pt-6 text-[#F7F1DF] sm:px-6 lg:pb-24" data-landing-step="2" data-landing-label="Pick your run" style={{ '--stack-index': 1 } as CSSProperties}>
           <div className="mx-auto max-w-[1200px]">
-            <h2 className="font-display text-4xl font-bold leading-none tracking-[-0.045em] sm:text-5xl">Pick your run.</h2>
-            <p className="mt-3 text-sm text-[#F7F1DF]/55 sm:text-base">One shared campus. Four ways to feel its pressure.</p>
+            <h2 data-reveal className="font-display text-4xl font-bold leading-none tracking-[-0.045em] sm:text-5xl">Pick your run.</h2>
+            <p data-reveal className="mt-3 text-sm text-[#F7F1DF]/55 sm:text-base">One shared campus. Four ways to feel its pressure.</p>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {runs.map((run) => (
-                <Link
-                  key={run.title}
-                  to={playTarget}
-                  className={`group flex min-h-[285px] flex-col justify-between rounded-[26px] p-6 text-[#071711] transition-transform hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F7F1DF] ${run.tone}`}
-                >
-                  <span className="font-mono text-[8px] font-bold uppercase tracking-[0.14em] opacity-65">{run.tag}</span>
-                  <div>
-                    <h3 className="max-w-[220px] font-display text-[30px] font-bold leading-[0.94] tracking-[-0.04em]">{run.title}</h3>
-                    <p className="mt-3 text-[13px] leading-relaxed opacity-75">{run.body}</p>
-                  </div>
-                </Link>
+              {runs.map((run, index) => (
+                <div key={run.title} data-reveal="scale" style={{ transitionDelay: `${index * 90}ms` }} className="h-full">
+                  <TiltLink
+                    to={playTarget}
+                    className={`group flex h-full min-h-[285px] flex-col justify-between rounded-[26px] p-6 text-[#071711] transition-transform duration-200 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F7F1DF] ${run.tone}`}
+                  >
+                    <span className="font-mono text-[8px] font-bold uppercase tracking-[0.14em] opacity-65">{run.tag}</span>
+                    <div>
+                      <h3 className="max-w-[220px] font-display text-[30px] font-bold leading-[0.94] tracking-[-0.04em]">{run.title}</h3>
+                      <p className="mt-3 text-[13px] leading-relaxed opacity-75">{run.body}</p>
+                    </div>
+                  </TiltLink>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="learn" className="bg-[#F7F2E4] px-4 py-16 text-[#071711] sm:px-6 lg:py-24">
+        <section id="learn" className="landing-stack-panel bg-[#F7F2E4] px-4 py-16 text-[#071711] sm:px-6 lg:py-24" data-landing-step="3" data-landing-label="Learn the system" style={{ '--stack-index': 2 } as CSSProperties}>
           <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[.95fr_1.05fr] lg:items-center lg:gap-16">
-            <div className="mx-auto w-full max-w-[500px] overflow-hidden">
+            <div className="mx-auto w-full max-w-[500px] overflow-hidden" data-reveal="left">
               <RouteIllustration />
             </div>
-            <div>
+            <div data-reveal>
               <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.22em] text-[#071711]/55">Four ways in</p>
               <h2 className="mt-3 max-w-[560px] font-display text-4xl font-bold leading-[0.95] tracking-[-0.045em] sm:text-5xl lg:text-6xl">
                 Learn the system by living it.
               </h2>
               <div className="mt-7 border-b border-[#071711]/10">
-                {learnItems.map((item) => (
-                  <div key={item.number} className="flex gap-4 border-t border-[#071711]/10 py-4">
+                {learnItems.map((item, index) => (
+                  <div key={item.number} data-reveal style={{ transitionDelay: `${index * 70}ms` }} className="flex gap-4 border-t border-[#071711]/10 py-4">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#C8F64A] font-mono text-[8px] font-bold text-[#071711]">{item.number}</span>
                     <div>
                       <h3 className="font-display text-base font-bold tracking-[-0.025em]">{item.title}</h3>
@@ -394,12 +518,12 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="bg-[#071711] px-4 py-16 text-[#F7F1DF] sm:px-6 lg:py-24">
+        <section className="landing-stack-panel bg-[#071711] px-4 py-16 text-[#F7F1DF] sm:px-6 lg:py-24" data-landing-step="4" data-landing-label="The daily loop" style={{ '--stack-index': 3 } as CSSProperties}>
           <div className="mx-auto max-w-[1200px]">
             <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.22em] text-[#D7FF3F]">The daily loop</p>
             <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
-              {dailySteps.map((step) => (
-                <div key={step.number}>
+              {dailySteps.map((step, index) => (
+                <div key={step.number} data-reveal style={{ transitionDelay: `${index * 90}ms` }}>
                   <p className="font-display text-[64px] font-bold leading-none tracking-[-0.06em] text-[#D7FF3F] sm:text-[74px]">{step.number}</p>
                   <h3 className="mt-3 font-display text-2xl font-bold tracking-[-0.035em]">{step.title}</h3>
                   <p className="mt-2 max-w-[230px] text-xs leading-relaxed text-[#F7F1DF]/55 sm:text-[13px]">{step.body}</p>
@@ -409,8 +533,8 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="demo" className="bg-[#071B16] px-4 pb-16 sm:px-6">
-          <div className="mx-auto grid max-w-[1200px] gap-9 rounded-[32px] bg-[#D4B8FF] p-7 text-[#071711] sm:p-10 lg:grid-cols-[.9fr_1.1fr] lg:items-center lg:gap-14 lg:p-12">
+        <section id="demo" className="landing-stack-panel bg-[#071B16] px-4 pb-16 sm:px-6" data-landing-step="5" data-landing-label="Kick the tyres" style={{ '--stack-index': 4 } as CSSProperties}>
+          <div data-reveal="scale" className="mx-auto grid max-w-[1200px] gap-9 rounded-[32px] bg-[#D4B8FF] p-7 text-[#071711] sm:p-10 lg:grid-cols-[.9fr_1.1fr] lg:items-center lg:gap-14 lg:p-12">
             <div>
               <h2 className="font-display text-4xl font-bold leading-none tracking-[-0.05em] sm:text-5xl">Kick the tyres.</h2>
               <p className="mt-4 max-w-[390px] text-sm leading-relaxed text-[#071711]/70 sm:text-[15px]">
@@ -433,8 +557,10 @@ export default function LandingPage() {
           </div>
         </section>
 
+        </div>
+
         <section className="bg-[#071B16] px-4 pb-10 sm:px-6">
-          <div className="mx-auto max-w-[1200px] rounded-[9px] border border-[#E5C451] p-6 text-[#F7F1DF]">
+          <div data-reveal className="mx-auto max-w-[1200px] rounded-[9px] border border-[#E5C451] p-6 text-[#F7F1DF]">
             <p className="font-mono text-[8px] font-bold uppercase tracking-[0.18em] text-[#E5C451]">Unofficial educational project</p>
             <p className="mt-3 max-w-[880px] text-xs leading-relaxed text-[#F7F1DF]/75 sm:text-[13px]">
               CMUL Life is not endorsed by CMUL or LUTH. Map routes, fees, timetables, cases and procedures are editable sample data. Verify everything with official sources. No real patient data. In an emergency, go to the nearest emergency unit.
@@ -454,6 +580,37 @@ export default function LandingPage() {
           </div>
         </footer>
       </main>
+      {quest.step > 0 && (
+        <div
+          className="landing-quest fixed right-5 top-2 z-50 hidden w-[276px] rounded-[18px] border border-[#F7F1DF]/15 bg-[#071F19]/95 p-2.5 text-[#F7F1DF] shadow-[0_18px_45px_rgba(0,0,0,.4)] backdrop-blur-xl xl:block"
+          aria-label="Landing quest progress"
+        >
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between font-mono text-[7px] font-semibold uppercase tracking-[0.16em] text-[#F7F1DF]/45">
+                <span>Landing quest</span>
+                <span className="text-[#D7FF3F]">{String(quest.step).padStart(2, '0')} / 05</span>
+              </div>
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <span className="truncate text-[10px] font-semibold">{quest.label}</span>
+                <span className="shrink-0 font-mono text-[7px] font-semibold uppercase tracking-[0.12em] text-[#D7FF3F]">+{quest.step * 40} XP</span>
+              </div>
+              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-[#F7F1DF]/10">
+                <span className="block h-full rounded-full bg-[#D7FF3F] transition-[width] duration-500" style={{ width: `${(quest.step / 5) * 100}%` }} />
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => scrollToStep(quest.step >= 5 ? 1 : quest.step + 1)}
+              aria-label={quest.step >= 5 ? 'Replay landing route' : 'Go to next landing zone'}
+              title={quest.step >= 5 ? 'Replay route' : 'Next zone'}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#D7FF3F] text-[#071711] transition-colors hover:bg-[#F7F1DF]"
+            >
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

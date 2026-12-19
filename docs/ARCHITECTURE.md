@@ -123,7 +123,7 @@ One profile per user in `profiles`:
 
 **Housing:** residential zones use a detailed exterior renderer: roof, porch or balcony, windows with security bars, doors, water tanks, generators, fences, gates, cars and compounds. Current sample housing: `student-hostel`, `doctors-quarters`, `staff-bungalow`, `idi-araba-family-house`, `guest-house`. Houses are illustrative, not real addresses.
 
-**UI surfaces:** authenticated pages and cards use white backgrounds with rounded cards, pill navigation, lime active states, lilac calls to action and soft shadows via `apps/web/src/styles/lagos-theme.css`. The public landing uses the dark editorial redesign from the supplied *Landing page* reference (yellow safety strip, stacked sections, oversized CMUL LIFE wordmark, lime/coral/yellow/lilac accents, original skyline art and CTA panels) in `apps/web/src/styles/landing.css`.
+**UI surfaces:** authenticated pages and cards use white backgrounds with rounded cards, pill navigation, lime active states, lilac calls to action and soft shadows via `apps/web/src/styles/lagos-theme.css`. The public landing uses the dark editorial redesign from the supplied *Landing page* reference (yellow safety strip, stacked sections, oversized CMUL LIFE wordmark, lime/coral/yellow/lilac accents, original skyline art and CTA panels) in `apps/web/src/styles/landing.css`, with sticky stacked panels, scroll reveals, a landing quest HUD, hero parallax and pointer-tilt cards.
 
 **Patient entry:** a patient character starts just outside the OPD cutaway; students keep the main-gate spawn and visitor/practitioner characters can route to OPD from the Hospital mode control.
 

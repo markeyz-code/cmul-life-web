@@ -10,6 +10,8 @@ The API lives in a separate repository: [markeyz-code/cmul-life-api](https://git
 
 ![Full landing page](docs/screenshots/landing-full.png)
 
+![Stacked scroll view](docs/screenshots/landing-stack.png)
+
 ![Sample houses](docs/screenshots/houses.png)
 
 ## Deploy on Railway
@@ -73,6 +75,7 @@ Open `http://localhost:8080`.
 - Four playable modes: Student, Patient, Visitor/Caregiver and Practitioner.
 - Custom Canvas 2D campus map with A* wayfinding, cutaway hospital rooms, ambient cast, zoom, minimap and mobile tap-to-move.
 - Dark editorial landing redesign with a yellow safety strip, oversized CMUL LIFE wordmark, original skyline, lime stats strip, color-coded run cards, cream learning section and lavender demo panel.
+- Game-like scroll layer: sticky stacked panels, staggered reveal choreography, hero parallax, pointer-tilt run cards and a live Landing Quest HUD that can jump to the next zone.
 - **White page/card surfaces** across the authenticated app, rounded cards, pill navigation, lime/lilac accents and soft shadows.
 - Detailed original house exteriors — roofs, windows, doors, porches, balconies, water tanks, generators, fences, gates and compounds — for five residential zones.
 - Student desk, quizzes, exams, attendance, postings, clerkship, OSCE, journeys, shifts, social, leaderboard, quests and achievements.
@@ -91,9 +94,9 @@ The container writes `/runtime-config.js` at startup from `VITE_API_URL` and `VI
 
 ## Testing
 
-- 12 browser end-to-end checks (Playwright) live in `apps/web/tests/e2e` and exercise the full stack with the separate API repo running.
+- 13 browser end-to-end checks (Playwright) live in `apps/web/tests/e2e` and exercise the full stack with the separate API repo running.
 - Unit tests cover shared logic and React components via Vitest/Testing Library.
-- Latest full-project verification: 14 unit tests, 13 API e2e tests and 12 browser e2e checks, plus typecheck and production build.
+- Latest full-project verification: 14 unit tests, 13 API e2e tests and 13 browser e2e checks, plus typecheck and production build.
 
 ## Safety and data
 

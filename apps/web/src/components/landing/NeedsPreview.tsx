@@ -18,7 +18,7 @@ export function NeedsPreview() {
           <div key={need.label} className="flex items-center gap-3">
             <span className="w-14 font-mono text-[8px] font-semibold uppercase tracking-[0.12em] text-[#071711]/60">{need.label}</span>
             <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#DED3BC]">
-              <span className="block h-full rounded-full bg-[#0C2B23]" style={{ width: `${need.value}%` }} />
+              <span className="landing-need-bar block h-full rounded-full bg-[#0C2B23]" style={{ width: `${need.value}%` }} />
             </span>
           </div>
         ))}
